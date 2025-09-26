@@ -7,6 +7,7 @@ import WarehouseDashboard from "./pages/WarehouseManagement/WarehouseDashboard";
 import MarketspaceDashboard from "./pages/MarketspaceManagement/MarketspaceDashboard";
 import FinanceDashboard from "./pages/FinanceManagement/FinanceDashboard";
 import LogisticsDashboard from "./pages/LogisticsManagement/LogisticsDashboard";
+import Login from "./pages/login";
 
 
 const App: React.FC = () => {
@@ -20,6 +21,8 @@ const App: React.FC = () => {
       {/* HomePage */}
       <Route path="/" element={<HomePage />} />
 
+      {/* Login*/}
+      <Route path="/login" element={<Login />} />
 
       {/* User Management Routes */}
       <Route path="/users" element={<UserDashboard />} />
