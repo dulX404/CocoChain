@@ -1,53 +1,69 @@
-// src/App.tsx
 import React from "react";
-import {Routes, Route} from 'react-router-dom';
+import { Routes, Route } from "react-router-dom";
 import HomePage from "./pages/HomePage";
-import UserDashboard from"./pages/UserManagement/UserDashboard"
+import UserDashboard from "./pages/UserManagement/UserDashboard";
 import WarehouseDashboard from "./pages/WarehouseManagement/WarehouseDashboard";
 import MarketspaceDashboard from "./pages/MarketspaceManagement/MarketspaceDashboard";
 import FinanceDashboard from "./pages/FinanceManagement/FinanceDashboard";
 import LogisticsDashboard from "./pages/LogisticsManagement/LogisticsDashboard";
 import Login from "./pages/login";
-
+import ProtectedRoute from "./components/ProtectedRoute"
 
 const App: React.FC = () => {
   return (
- 
-<div>
+    <div>
+      <Routes>
+        {/* Public */}
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<Login />} />
 
-    {/* Routes*/}
-    <Routes>
+        {/* Role-protected routes */}
+        <Route
+          path="/users"
+          element={
+            <ProtectedRoute allowedRoles={["user", "admin"]}>
+              <UserDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-      {/* HomePage */}
-      <Route path="/" element={<HomePage />} />
+        <Route
+          path="/marketspace"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <MarketspaceDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-      {/* Login*/}
-      <Route path="/login" element={<Login />} />
+        <Route
+          path="/warehouse"
+          element={
+            <ProtectedRoute allowedRoles={["InventoryManager", "admin"]}>
+              <WarehouseDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-      {/* User Management Routes */}
-      <Route path="/users" element={<UserDashboard />} />
+        <Route
+          path="/finance"
+          element={
+            <ProtectedRoute allowedRoles={["FinanceManager", "admin"]}>
+              <FinanceDashboard />
+            </ProtectedRoute>
+          }
+        />
 
-
-      {/* Marketspace Management Routes */}
-      <Route path="/marketspace" element={<MarketspaceDashboard />} />
-
-
-      {/* Warehouse Management Routes */}
-      <Route path="/warehouse" element={<WarehouseDashboard/>} />
-
-
-      {/* Finance Management Routes */}
-      <Route path="/finance" element={<FinanceDashboard />} />
-
-
-      {/* Logistics Management Routes */}
-      <Route path="/logistics" element={<LogisticsDashboard />} />
-
-
-    </Routes>
-</div>
-
-
+        <Route
+          path="/logistics"
+          element={
+            <ProtectedRoute allowedRoles={["LogisticManager", "admin"]}>
+              <LogisticsDashboard />
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    </div>
   );
 };
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { loginUser } from "../api/userApi";
 import { useNavigate, Link } from "react-router-dom";
 import image from "../assets/backgrounImage3.jpg";
@@ -7,7 +7,16 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [userRole, setUserRole] = useState<string | null>(null); // store user role
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      const user = JSON.parse(userData);
+      setUserRole(user.role); // set user role if logged in
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,6 +25,7 @@ const Login = () => {
     try {
       const res = await loginUser({ email, password });
       localStorage.setItem("user", JSON.stringify(res.data));
+      setUserRole(res.data.role); // save role
 
       switch (res.data.role) {
         case "user":
@@ -41,11 +51,27 @@ const Login = () => {
     }
   };
 
+  const handleLogout = () => {
+    localStorage.removeItem("user"); // clear user session
+    setUserRole(null); // reset role
+    navigate("/login");
+  };
+
   return (
     <div
-      className="flex items-center justify-center min-h-screen bg-cover bg-center"
+      className="flex flex-col items-center justify-center min-h-screen bg-cover bg-center"
       style={{ backgroundImage: `url(${image})` }}
     >
+      {/* Logout Button */}
+      {userRole && (
+        <button
+          onClick={handleLogout}
+          className="absolute top-4 right-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600"
+        >
+          Logout
+        </button>
+      )}
+
       <div className="bg-white/90 p-10 rounded-xl shadow-lg w-full max-w-md text-center">
         <h2 className="text-3xl font-bold text-green-800 mb-6">Login to CocoChain</h2>
 
