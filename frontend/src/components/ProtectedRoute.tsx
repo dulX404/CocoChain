@@ -26,7 +26,7 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
         <div className="bg-white shadow-lg rounded-xl p-8 text-center">
           <h2 className="text-2xl font-bold text-red-600 mb-4">Access Denied</h2>
           <p className="text-gray-700">Please login first to access this page.</p>
-          <p className="text-gray-500 mt-2">Redirecting to login...</p>
+          
         </div>
       </div>
     );
