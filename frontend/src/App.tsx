@@ -7,9 +7,9 @@ import MarketspaceDashboard from "./pages/MarketspaceManagement/MarketspaceDashb
 import FinanceDashboard from "./pages/FinanceManagement/FinanceDashboard";
 import LogisticsDashboard from "./pages/LogisticsManagement/LogisticsDashboard";
 import Login from "./pages/login";
-import Register from "./pages/Register"; //add register user
-import ForgotPassword from "./pages/forgotPassword"; // user forgot password
-import VerifyEmail from "./pages/verifyEmail"; // OTP verify email
+import Register from "./pages/RegisterAndOthers/Register"; //add register user
+import ForgotPassword from "./pages/RegisterAndOthers/forgotPassword"; // user forgot password
+import VerifyEmail from "./pages/RegisterAndOthers/verifyEmail"; // OTP verify email
 import ProtectedRoute from "./components/ProtectedRoute"
 //hi nimesh
 const App: React.FC = () => {

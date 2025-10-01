@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { registerUser } from "../api/userApi";
-import image from "../assets/backgrounImage3.jpg";
+import { registerUser } from "../../api/userApi";
+import image from "../../assets/backgrounImage3.jpg";
 
 const Register = () => {
   const [name, setName] = useState("");

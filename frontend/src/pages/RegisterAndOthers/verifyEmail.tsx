@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { verifyEmail, resendOTP } from "../api/userApi";
+import { verifyEmail, resendOTP } from "../../api/userApi";
 import { useLocation, useNavigate } from "react-router-dom";
 
 const VerifyEmail = () => {

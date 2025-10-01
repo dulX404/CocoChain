@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { forgotPassword, verifyOTP, resetPassword } from "../api/userApi";
+import { forgotPassword, verifyOTP, resetPassword } from "../../api/userApi";
 import { useNavigate } from "react-router-dom";
 
 
