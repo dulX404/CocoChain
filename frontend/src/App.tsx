@@ -7,6 +7,9 @@ import MarketspaceDashboard from "./pages/MarketspaceManagement/MarketspaceDashb
 import FinanceDashboard from "./pages/FinanceManagement/FinanceDashboard";
 import LogisticsDashboard from "./pages/LogisticsManagement/LogisticsDashboard";
 import Login from "./pages/login";
+import Register from "./pages/Register"; //add register user
+import ForgotPassword from "./pages/forgotPassword"; // user forgot password
+import VerifyEmail from "./pages/verifyEmail"; // OTP verify email
 import ProtectedRoute from "./components/ProtectedRoute"
 //hi nimesh
 const App: React.FC = () => {
@@ -16,6 +19,9 @@ const App: React.FC = () => {
         {/* Public */}
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register/>}/> 
+        <Route path="/forgot-password" element = {<ForgotPassword/>}/>
+        <Route path="/verify-email" element = {<VerifyEmail/>}/>
 
         {/* Role-protected routes */}
         <Route
