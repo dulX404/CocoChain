@@ -8,7 +8,7 @@ interface MyJwtPayload extends JwtPayload {
 }
 
 // Extend Request so req.user is recognized
-interface AuthRequest extends Request {
+export interface AuthRequest extends Request {
     user?: any;
 }
 
