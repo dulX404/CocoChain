@@ -10,7 +10,9 @@ import Login from "./pages/login";
 import Register from "./pages/RegisterAndOthers/Register"; //add register user
 import ForgotPassword from "./pages/RegisterAndOthers/forgotPassword"; // user forgot password
 import VerifyEmail from "./pages/RegisterAndOthers/verifyEmail"; // OTP verify email
+import RegisterBuyer from "./pages/RegisterAndOthers/RegisterBuyer";
 import ProtectedRoute from "./components/ProtectedRoute"
+import EmployeeDashboard from "./pages/AdminManagement/EmployeeDashboard";
 //hi nimesh
 const App: React.FC = () => {
   return (
@@ -22,6 +24,7 @@ const App: React.FC = () => {
         <Route path="/register" element={<Register/>}/> 
         <Route path="/forgot-password" element = {<ForgotPassword/>}/>
         <Route path="/verify-email" element = {<VerifyEmail/>}/>
+        <Route path="/register-buyer" element={<RegisterBuyer />} />
 
         {/* Role-protected routes */}
         <Route
@@ -36,7 +39,7 @@ const App: React.FC = () => {
         <Route
           path="/marketspace"
           element={
-            <ProtectedRoute allowedRoles={["admin"]}>
+            <ProtectedRoute allowedRoles={["admin","buyer"]}>
               <MarketspaceDashboard />
             </ProtectedRoute>
           }
@@ -68,6 +71,15 @@ const App: React.FC = () => {
             </ProtectedRoute>
           }
         />
+        <Route
+            path="/admin/employees"
+            element={
+              <ProtectedRoute allowedRoles={["admin"]}>
+                <EmployeeDashboard />
+              </ProtectedRoute>
+            }
+          />
+
       </Routes>
     </div>
   );

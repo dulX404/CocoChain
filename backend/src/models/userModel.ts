@@ -8,7 +8,7 @@ export interface IUser extends Document {
     email: string;
     phone: string;
     password: string;
-    role: "user" | "admin" | "InventoryManager" | "LogisticManager" | "FinanceManager";
+    role: "user" | "buyer" | "admin" | "InventoryManager" | "LogisticManager" | "FinanceManager";
 
     isVerified?: boolean;
     emailVerificationOTP?: number | undefined; // lowercase 'number'
@@ -38,7 +38,7 @@ const userSchema: Schema<IUser> = new mongoose.Schema(
         },
         role: {
             type: String,
-            enum: ["user", "admin", "InventoryManager", "LogisticManager", "FinanceManager"],
+            enum: ["user","buyer" ,"admin", "InventoryManager", "LogisticManager", "FinanceManager"],
             default: "user",
         },
         isVerified: { type: Boolean, default: false },

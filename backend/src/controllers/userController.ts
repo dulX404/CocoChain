@@ -50,6 +50,49 @@ export const registerUser = async (req: Request, res: Response) => {
     }
 };
 
+//register as buyer
+export const registerBuyer = async (req: Request, res: Response) => {
+    const { name, email, phone, password } = req.body;
+
+    try {
+        const userExists = await User.findOne({ email }).exec();
+        if (userExists) {
+            return res.status(400).json({ message: "User already exists" });
+        }
+
+        const user = await User.create({
+            name,
+            email,
+            phone,
+            password,
+            role: "buyer",   // force buyer role here
+            isVerified: false,
+        }) as IUser;
+
+        const otp = Math.floor(100000 + Math.random() * 900000);
+        const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
+
+        user.emailVerificationOTP = otp;
+        user.emailVerificationExpire = otpExpire;
+        await user.save();
+
+        const message = `Welcome to CocoChain! Your verification code is ${otp}. It expires in 10 minutes.`;
+
+        await sendEmail({
+            to: user.email,
+            subject: "Verify your CocoChain buyer account",
+            text: message,
+        });
+
+        res.status(201).json({
+            message: "Buyer registration successful. Please check your email for the OTP to verify your account.",
+        });
+    } catch (error: any) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
+
 // ---------------------
 // VERIFY EMAIL WITH OTP
 // ---------------------
@@ -231,3 +274,71 @@ export const getUserDashboard = async (req: any, res: Response) => {
         res.status(500).json({ message: error.message });
     }
 };*/
+
+// Get all employees with optional filtering
+export const getEmployees = async (req: Request, res: Response) => {
+    const { role, name } = req.query;
+
+    try {
+        const filter: any = {};
+        if (role) filter.role = role;
+        if (name) filter.name = { $regex: name, $options: "i" };
+
+        const employees = await User.find(filter).select("-password").exec();
+        res.json(employees);
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// Add new employee
+export const addEmployee = async (req: Request, res: Response) => {
+    const { name, email, phone, password, role } = req.body;
+
+    try {
+        const exists = await User.findOne({ email }).exec();
+        if (exists) return res.status(400).json({ message: "Email already exists" });
+
+        const employee = await User.create({ name, email, phone, password, role, isVerified: true });
+        res.status(201).json(employee);
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// Edit employee
+export const editEmployee = async (req: Request, res: Response) => {
+    console.log("Edit Employee ID:", req.params.id, "Body:", req.body);
+    const { id } = req.params;
+    const { name, email, phone, role } = req.body;
+
+    try {
+        const employee = await User.findById(id).exec();
+        if (!employee) return res.status(404).json({ message: "Employee not found" });
+
+        employee.name = name || employee.name;
+        employee.email = email || employee.email;
+        employee.phone = phone || employee.phone;
+        employee.role = role || employee.role;
+
+        await employee.save();
+        res.json(employee);
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// Delete employee
+export const deleteEmployee = async (req: Request, res: Response) => {
+    const { id } = req.params;
+
+    try {
+        const employee = await User.findByIdAndDelete(id).exec();
+        if (!employee) return res.status(404).json({ message: "Employee not found" });
+
+        res.json({ message: "Employee deleted successfully" });
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
