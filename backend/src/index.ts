@@ -4,6 +4,13 @@ import cors from "cors";
 import { connectToDatabase } from "./db/connections.js";
 import userRoutes from "./routes/userRoutes.js";
 
+
+import staffRouter from "./routes/staff.js";
+import storageRouter from "./routes/storage.js";
+import stockBatchRoutes from "./routes/stockBatchRoutes.js"; 
+import summaryRoutes from "./routes/summaryRoutes.js";
+
+
 dotenv.config();
 
 const app = express();
@@ -16,6 +23,11 @@ app.use(express.urlencoded({ extended: true })); // << Parse URL-encoded bodies
 
 // Routes
 app.use("/api/user", userRoutes);
+
+app.use("/api/staff", staffRouter);
+app.use("/api/storage", storageRouter); // ✅ new storage route
+app.use("/api/stock-batches", stockBatchRoutes);
+app.use("/api/summary", summaryRoutes);
 
 app.get("/", (req, res) => {
   res.send("API is running");
