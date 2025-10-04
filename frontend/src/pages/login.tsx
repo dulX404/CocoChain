@@ -32,7 +32,7 @@ const Login = () => {
           navigate("/users");
           break;
         case "admin":
-          navigate("/admin-dashboard");
+          navigate("/admin/employees");
           break;
         case "InventoryManager":
           navigate("/warehouse");
@@ -42,6 +42,9 @@ const Login = () => {
           break;
         case "FinanceManager":
           navigate("/finance");
+          break;
+        case "buyer":
+          navigate("/marketspace");
           break;
         default:
           navigate("/");

@@ -95,8 +95,18 @@ const Register = () => {
               type="submit"
               className="w-1/2 py-3 bg-green-700 text-white font-bold rounded-md hover:bg-green-800 transition duration-300"
             >
-              Register
+              Register as a Farmer
             </button>
+            <button
+                type="button"
+                onClick={() => navigate("/register-buyer")}
+                className="w-1/2 py-3 bg-blue-700 text-white font-bold rounded-md hover:bg-blue-800 transition duration-300 block mx-auto mt-3"
+              >
+                Register as a Buyer
+              </button>
+
+
+
           </form>
         </div>
       </div>
