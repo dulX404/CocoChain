@@ -10,6 +10,13 @@ import storageRouter from "./routes/storage.js";
 import stockBatchRoutes from "./routes/stockBatchRoutes.js"; 
 import summaryRoutes from "./routes/summaryRoutes.js";
 
+import payrollRoutes from "./routes/payrollRouter.js";
+import refundRoutes from "./routes/refundRouter.js";
+import adminRoutes from "./routes/refundHandle.js";
+import { mockAuthMiddleware } from "./middleware/MockAuth.js";
+import paymentRoutes from "./routes/paymentRoute.js";
+
+
 
 dotenv.config();
 
@@ -21,6 +28,9 @@ app.use(cors());
 app.use(express.json()); // << Parse JSON bodies
 app.use(express.urlencoded({ extended: true })); // << Parse URL-encoded bodies
 
+app.use("/uploads", express.static("uploads"));
+app.use(mockAuthMiddleware);
+
 // Routes
 app.use("/api/user", userRoutes);
 
@@ -28,6 +38,13 @@ app.use("/api/staff", staffRouter);
 app.use("/api/storage", storageRouter); // ✅ new storage route
 app.use("/api/stock-batches", stockBatchRoutes);
 app.use("/api/summary", summaryRoutes);
+
+app.use("/api/staff", staffRouter);
+app.use("/api/payroll", payrollRoutes);
+app.use("/refund", refundRoutes);
+app.use("/admin", adminRoutes);
+app.use("/api/payments", paymentRoutes);
+
 
 app.get("/", (req, res) => {
   res.send("API is running");
