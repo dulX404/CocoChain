@@ -13,6 +13,7 @@ import VerifyEmail from "./pages/RegisterAndOthers/verifyEmail";
 import RegisterBuyer from "./pages/RegisterAndOthers/RegisterBuyer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import EmployeeDashboard from "./pages/AdminManagement/EmployeeDashboard";
+import DriverDashboard from "./pages/LogisticsManagement/DriverDashboard";
 
 import PayrollList from "./pages/FinanceManagement/payrollList";
 import PayrollForm from "./pages/FinanceManagement/payrollForm";
@@ -97,11 +98,21 @@ const App: React.FC = () => {
       <Route
         path="/logistics"
         element={
-          <ProtectedRoute allowedRoles={["LogisticManager", "admin"]}>
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
             <LogisticsDashboard />
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/driver"
+        element={
+          <ProtectedRoute allowedRoles={["Driver", "admin"]}>
+            <DriverDashboard />
+          </ProtectedRoute>
+        }
+      />
+
       <Route
         path="/admin/employees"
         element={
