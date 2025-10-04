@@ -100,6 +100,19 @@ const HomePage: React.FC = () => {
             </div>
           </button>
 
+           <button
+            className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
+            onClick={() => navigate("/driver")}
+          >
+            <div className="flex flex-col items-center space-y-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                <DollarSign className="w-6 h-6 text-white" />
+              </div>
+              <span className="font-semibold text-lg">Driver</span>
+            </div>
+          </button>
+          
+
           <button
             className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
             onClick={() => navigate("/logistics")}

@@ -10,7 +10,7 @@ interface Employee {
   role: string;
 }
 
-const roles = ["user", "buyer", "admin", "InventoryManager", "LogisticManager", "FinanceManager"];
+const roles = ["user", "buyer", "admin", "InventoryManager", "OperationsManager", "FinanceManager", "Driver"];
 
 const EmployeeDashboard: React.FC = () => {
   const [employees, setEmployees] = useState<Employee[]>([]);
