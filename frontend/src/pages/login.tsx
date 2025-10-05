@@ -37,8 +37,11 @@ const Login = () => {
         case "InventoryManager":
           navigate("/warehouse");
           break;
-        case "LogisticManager":
+        case "OperationsManager":
           navigate("/logistics");
+          break;
+        case "Driver":
+          navigate("/driver");
           break;
         case "FinanceManager":
           navigate("/finance");

@@ -42,8 +42,10 @@ const ProtectedRoute = ({ children, allowedRoles }: ProtectedRouteProps) => {
           return <Navigate to="/warehouse" replace />;
         case "FinanceManager":
           return <Navigate to="/finance" replace />;
-        case "LogisticManager":
+        case "OperationsManager":
           return <Navigate to="/logistics" replace />;
+        case "Driver":
+          return <Navigate to="/driver" replace />
         case "user":
           return <Navigate to="/users" replace />;
         default:
