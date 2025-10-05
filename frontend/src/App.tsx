@@ -29,6 +29,10 @@ import DriverDashboard from "./pages/LogisticsManagement/DriverDashboard";
 import Vehicles from "./pages/LogisticsManagement/Vehicle";
 import VehicleCreate from "./pages/LogisticsManagement/VehicleCreate";
 import VehicleDetails from "./pages/LogisticsManagement/VechileDetails";
+import DriverManagement from "./pages/LogisticsManagement/DriverManagement";
+import DriverCreate from "./pages/LogisticsManagement/DriverCreate";
+import DriverDetails from "./pages/LogisticsManagement/DriverDetails";
+
 
 // Dashboard & Sidebar
 import Dashboard from "./pages/WarehouseManagement/Dashboard";
@@ -170,6 +174,33 @@ const App: React.FC = () => {
         element={
           <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
             <VehicleDetails />
+          </ProtectedRoute>
+        }
+      ></Route>
+
+       <Route
+        path="/logistics/driverManagement"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <DriverManagement />
+          </ProtectedRoute>
+        }
+      ></Route>
+
+      <Route
+        path="/logistics/driverManagement/create"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <DriverCreate />
+          </ProtectedRoute>
+        }
+      ></Route>
+
+      <Route
+        path="/logistics/driverManagement/:id"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <DriverDetails />
           </ProtectedRoute>
         }
       ></Route>

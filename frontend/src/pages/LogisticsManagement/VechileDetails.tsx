@@ -250,7 +250,7 @@ const VehicleDetails: React.FC = () => {
   };
 
   if (loading) return <OperationsManagerLayout><div className="flex flex-col items-center justify-center h-96"><Loader className="h-12 w-12 text-green-600 animate-spin mb-4" /><p className="text-gray-600">Loading...</p></div></OperationsManagerLayout>;
-  if (!vehicle || !editedVehicle) return <OperationsManagerLayout><div className="flex flex-col items-center justify-center h-96"><AlertCircle className="h-12 w-12 text-red-600 mb-4" /><p className="text-red-600 font-medium">Vehicle not found</p><button onClick={() => navigate('/logistics/vehicles')} className="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">Back</button></div></OperationsManagerLayout>;
+  if (!vehicle || !editedVehicle) return <OperationsManagerLayout><div className="flex flex-col items-center justify-center h-96"><AlertCircle className="h-12 w-12 text-red-600 mb-4" /><p className="text-red-600 font-medium">Vehicle not found</p><button onClick={() => navigate('/logistics/vehicle')} className="mt-4 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">Back</button></div></OperationsManagerLayout>;
 
   const badge = getStatusBadge(editedVehicle.status);
   const StatusIcon = badge.icon;
@@ -260,7 +260,7 @@ const VehicleDetails: React.FC = () => {
       <div className="max-w-7xl mx-auto space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
-            <button onClick={() => navigate('/logistics/vehicles')} className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg"><ArrowLeft className="h-4 w-4" /><span>Back</span></button>
+            <button onClick={() => navigate('/logistics/vehicle')} className="flex items-center gap-2 px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg"><ArrowLeft className="h-4 w-4" /><span>Back</span></button>
             <div><h1 className="text-3xl font-bold">{editedVehicle.make} {editedVehicle.model}</h1><p className="text-gray-600 font-mono">{editedVehicle.licensePlate}</p></div>
           </div>
           <div className="flex gap-3">

@@ -20,6 +20,7 @@ import paymentRoutes from "./routes/paymentRoute.js";
 
 //Dulana Routes
 import vehicleRoutes from "./routes/vehicleRoutes.js";
+import driverProfileRoutes from "./routes/driverProfileRoutes.js"
 
 dotenv.config();
 
@@ -50,7 +51,7 @@ app.use("/api/payments", paymentRoutes);
 
 
 app.use("/api/vehicle", vehicleRoutes);
-
+app.use('/api/driverprofile' , driverProfileRoutes);
 
 app.get("/", (req, res) => {
   res.send("API is running");

@@ -11,6 +11,7 @@ export interface IDriverProfile extends Document {
     relationship: string;
   };
   address: {
+    houseNo: { type: String, required: true }
     street: string;
     city: string;
     province: string;
@@ -138,10 +139,5 @@ const driverProfileSchema = new Schema<IDriverProfile>(
     timestamps: true
   }
 );
-
-// Indexes for better performance
-driverProfileSchema.index({ userId: 1 });
-driverProfileSchema.index({ status: 1, availability: 1 });
-driverProfileSchema.index({ licenseNumber: 1 });
 
 export default model<IDriverProfile>('DriverProfile', driverProfileSchema);
