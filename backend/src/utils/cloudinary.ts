@@ -2,33 +2,60 @@ import dotenv from "dotenv";
 import multer from "multer";
 import { v2 as cloudinary } from "cloudinary";
 import fs from "fs";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
 
 dotenv.config();
 
-const CLOUDINARY_ENABLED =
-  process.env.CLOUDINARY_CLOUD_NAME &&
-  process.env.CLOUDINARY_API_KEY &&
-  process.env.CLOUDINARY_API_SECRET;
+// ✅ Cloudinary environment variables
+const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME;
+const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY;
+const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET;
 
+const CLOUDINARY_ENABLED =
+  CLOUDINARY_CLOUD_NAME && CLOUDINARY_API_KEY && CLOUDINARY_API_SECRET;
+
+// ✅ Configure Cloudinary if enabled
 if (CLOUDINARY_ENABLED) {
   cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME!,
-    api_key: process.env.CLOUDINARY_API_KEY!,
-    api_secret: process.env.CLOUDINARY_API_SECRET!,
+    cloud_name: CLOUDINARY_CLOUD_NAME!,
+    api_key: CLOUDINARY_API_KEY!,
+    api_secret: CLOUDINARY_API_SECRET!,
     secure: true,
   });
+} else {
+  console.warn(
+    "⚠️ Cloudinary environment variables are missing. Cloud uploads will fail or fallback to local storage."
+  );
 }
 
+// ✅ Local disk storage (for payment slips or fallback)
 const diskStorage = multer.diskStorage({
   destination: "uploads/",
-  filename: (req, file, cb) => {
+  filename: (_req, file, cb) => {
     cb(null, `${Date.now()}-${file.originalname}`);
   },
 });
 
-export const uploadPaymentSlips = multer({ storage: diskStorage });
+// ✅ Cloudinary storage for listings
+const cloudStorage = CLOUDINARY_ENABLED
+  ? new CloudinaryStorage({
+    cloudinary,
+    params: async (_req, file) => ({
+      folder: `listings/${file.fieldname}`,
+      resource_type: "image",
+      public_id: `${Date.now()}-${file.originalname}`,
+    }),
+  })
+  : undefined;
 
-export const uploadToCloudinary = async (filePath: string) => {
+// ✅ Middleware exports
+export const uploadPaymentSlips = multer({ storage: diskStorage });
+export const uploadToCloudinary = CLOUDINARY_ENABLED
+  ? multer({ storage: cloudStorage! })
+  : uploadPaymentSlips; // fallback to disk if Cloudinary not configured
+
+// ✅ Manual upload helper function
+export const uploadFileToCloudinary = async (filePath: string) => {
   if (!CLOUDINARY_ENABLED) {
     return {
       url: filePath,
@@ -40,6 +67,9 @@ export const uploadToCloudinary = async (filePath: string) => {
     folder: "refunds",
   });
 
-  fs.unlinkSync(filePath);
+  fs.unlinkSync(filePath); // remove local file after upload
   return { url: result.secure_url, public_id: result.public_id };
 };
+
+// ✅ Export Cloudinary instance for direct use elsewhere
+export default cloudinary;
