@@ -15,6 +15,8 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import EmployeeDashboard from "./pages/AdminManagement/EmployeeDashboard";
 
 
+import MyListings from "./pages/MarketspaceManagement/Farmer/MyListings";
+import AddListing from "./pages/MarketspaceManagement/Farmer/AddListing";
 import PayrollList from "./pages/FinanceManagement/payrollList";
 import PayrollForm from "./pages/FinanceManagement/payrollForm";
 import UserRefund from "./pages/FinanceManagement/refundForm";
@@ -24,6 +26,7 @@ import PaymentsList from "./pages/FinanceManagement/paymentList";
 import EmployeeLatestPayroll from "./pages/FinanceManagement/employee";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
+import RoleBasedMarketspaceLayout from "./components/RoleBasedMarketspaceLayout";
 
 import DriverDashboard from "./pages/LogisticsManagement/DriverDashboard";
 import Vehicles from "./pages/LogisticsManagement/Vehicle";
@@ -128,8 +131,8 @@ const App: React.FC = () => {
         }
       >
 
-      {/* Finance Routes */}
-      
+        {/* Finance Routes */}
+
         <Route index element={<FinanceDashboard />} />
         <Route path="payrolls" element={<PayrollList />} />
         <Route path="payrolls/add" element={<PayrollForm />} />
@@ -178,95 +181,97 @@ const App: React.FC = () => {
         }
       ></Route>
 
-       <Route
-        path="/logistics/driverManagement"
+      {/* Staff Module */}
+      <Route
+        path="/staff/*"
         element={
-          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
-            <DriverManagement />
-          </ProtectedRoute>
+          <div style={{ display: "flex", minHeight: "100vh" }}>
+            <ModuleSidebar module="staff" />
+            <div style={{ flex: 1, padding: 20 }}>
+              <Routes>
+                <Route path="list" element={<StaffList />} />
+                <Route path="add" element={<AddStaff />} />
+                <Route path="edit/:id" element={<EditStaff />} />
+                <Route path="*" element={<Navigate to="list" />} /> {/* ✅ Fixed */}
+              </Routes>
+            </div>
+          </div>
         }
-      ></Route>
+      />
+
+      {/* Stock Module */}
+      <Route
+        path="/stock-batches/*"
+        element={
+          <div style={{ display: "flex", minHeight: "100vh" }}>
+            <ModuleSidebar module="stock" />
+            <div style={{ flex: 1, padding: 20 }}>
+              <Routes>
+                <Route path="list" element={<StockBatchList />} />
+                <Route path="add" element={<AddStockBatch />} />
+                <Route path="edit/:id" element={<EditStockBatch />} />
+                <Route path="*" element={<Navigate to="list" />} /> {/* ✅ Fixed */}
+              </Routes>
+            </div>
+          </div>
+        }
+      />
+
+      {/* Warehouse Module */}
+      <Route
+        path="/storages"
+        element={
+          <div style={{ display: "flex", minHeight: "100vh" }}>
+            <ModuleSidebar module="warehouse" />
+            <div style={{ flex: 1, padding: 20 }}>
+              <Warehouse />
+            </div>
+          </div>
+        }
+      />
+
+      {/* Summary Module */}
+      <Route
+        path="/summary"
+        element={
+          <div style={{ display: "flex", minHeight: "100vh" }}>
+            <SummarySidebar />
+            <div style={{ flex: 1, padding: 20 }}>
+              <SummaryPage />
+            </div>
+          </div>
+        }
+      />
+
+      <Route path="/listings" element={<MyListings />} />
 
       <Route
-        path="/logistics/driverManagement/create"
+        path="/my-listings"
         element={
-          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
-            <DriverCreate />
+          <ProtectedRoute allowedRoles={["farmOwner", "admin", "user"]}>
+            <RoleBasedMarketspaceLayout>
+              <MyListings />
+            </RoleBasedMarketspaceLayout>
           </ProtectedRoute>
         }
-      ></Route>
+      />
 
       <Route
-        path="/logistics/driverManagement/:id"
+        path="/create-listing"
         element={
-          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
-            <DriverDetails />
+          <ProtectedRoute allowedRoles={["farmOwner", "user"]}>
+            <RoleBasedMarketspaceLayout>
+              <AddListing onSuccess={() => { }} onClose={() => { }} />
+            </RoleBasedMarketspaceLayout>
           </ProtectedRoute>
         }
-      ></Route>
+      />
 
-        {/* Staff Module */}
-        <Route
-          path="/staff/*"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <ModuleSidebar module="staff" />
-              <div style={{ flex: 1, padding: 20 }}>
-                <Routes>
-                  <Route path="list" element={<StaffList />} />
-                  <Route path="add" element={<AddStaff />} />
-                  <Route path="edit/:id" element={<EditStaff />} />
-                  <Route path="*" element={<Navigate to="list" />} /> {/* ✅ Fixed */}
-                </Routes>
-              </div>
-            </div>
-          }
-        />
-
-        {/* Stock Module */}
-        <Route
-          path="/stock-batches/*"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <ModuleSidebar module="stock" />
-              <div style={{ flex: 1, padding: 20 }}>
-                <Routes>
-                  <Route path="list" element={<StockBatchList />} />
-                  <Route path="add" element={<AddStockBatch />} />
-                  <Route path="edit/:id" element={<EditStockBatch />} />
-                  <Route path="*" element={<Navigate to="list" />} /> {/* ✅ Fixed */}
-                </Routes>
-              </div>
-            </div>
-          }
-        />
-
-        {/* Warehouse Module */}
-        <Route
-          path="/storages"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <ModuleSidebar module="warehouse" />
-              <div style={{ flex: 1, padding: 20 }}>
-                <Warehouse />
-              </div>
-            </div>
-          }
-        />
-
-        {/* Summary Module */}
-        <Route
-          path="/summary"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <SummarySidebar />
-              <div style={{ flex: 1, padding: 20 }}>
-                <SummaryPage />
-              </div>
-            </div>
-          }
-        />
-
+      {/* Fallback 404 */}
+      <Route
+        path="*"
+        element={<div className="text-center p-20">Page Not Found</div>}
+      />
 
     </Routes>
   );

@@ -1,0 +1,29 @@
+import mongoose, { Schema, Document, model } from "mongoose";
+
+export interface IOrder extends Document {
+    buyerId: string;
+    farmerId: string;
+    listingId: mongoose.Types.ObjectId;
+    quantity: number;
+    driver?: string;
+    status: "pending" | "in_transit" | "delivered" | "canceled" | "rejected";
+    payment: "not-approved" | "approved";
+    createdAt: Date;
+    updatedAt: Date;
+}
+
+const OrderSchema = new Schema<IOrder>(
+    {
+        buyerId: { type: String, required: true },
+        farmerId: { type: String, required: true },
+        listingId: { type: Schema.Types.ObjectId, ref: "Listing", required: true },
+        quantity: { type: Number, required: true },
+        driver: { type: String },
+        status: { type: String, enum: ["pending", "in_transit", "delivered"], default: "pending" },
+        payment: { type: String, enum: ["not-approved", "approved"], default: "not-approved" },
+    },
+    { timestamps: true }
+);
+
+const Order = model<IOrder>("Order", OrderSchema);
+export default Order;
