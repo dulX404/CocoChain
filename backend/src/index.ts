@@ -4,12 +4,13 @@ import cors from "cors";
 import { connectToDatabase } from "./db/connections.js";
 import userRoutes from "./routes/userRoutes.js";
 
-
+//Hiba Routes
 import staffRouter from "./routes/staff.js";
 import storageRouter from "./routes/storage.js";
 import stockBatchRoutes from "./routes/stockBatchRoutes.js"; 
 import summaryRoutes from "./routes/summaryRoutes.js";
 
+//Nethmi Routes
 import payrollRoutes from "./routes/payrollRouter.js";
 import refundRoutes from "./routes/refundRouter.js";
 import adminRoutes from "./routes/refundHandle.js";
@@ -17,11 +18,13 @@ import { mockAuthMiddleware } from "./middleware/MockAuth.js";
 import paymentRoutes from "./routes/paymentRoute.js";
 
 
+//Dulana Routes
+import vehicleRoutes from "./routes/vehicleRoutes.js";
 
 dotenv.config();
 
 const app = express();
-const PORT = Number(process.env.PORT) || 5000;
+const PORT = Number(process.env.PORT) || 5001;
 
 // Middleware
 app.use(cors());
@@ -44,6 +47,9 @@ app.use("/api/payroll", payrollRoutes);
 app.use("/refund", refundRoutes);
 app.use("/admin", adminRoutes);
 app.use("/api/payments", paymentRoutes);
+
+
+app.use("/api/vehicle", vehicleRoutes);
 
 
 app.get("/", (req, res) => {
