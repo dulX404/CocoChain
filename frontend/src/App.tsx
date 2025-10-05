@@ -1,8 +1,8 @@
 import React from "react";
-import { Routes, Route, Outlet,Navigate } from "react-router-dom";
+import { Routes, Route, Outlet } from "react-router-dom";
 import HomePage from "./pages/HomePage";
 import UserDashboard from "./pages/UserManagement/UserDashboard";
-//import WarehouseDashboard from "./pages/WarehouseManagement/WarehouseDashboard";
+import WarehouseDashboard from "./pages/WarehouseManagement/WarehouseDashboard";
 import MarketspaceDashboard from "./pages/MarketspaceManagement/MarketspaceDashboard";
 import FinanceDashboard from "./pages/FinanceManagement/FinanceDashboard";
 import LogisticsDashboard from "./pages/LogisticsManagement/LogisticsDashboard";
@@ -13,7 +13,7 @@ import VerifyEmail from "./pages/RegisterAndOthers/verifyEmail";
 import RegisterBuyer from "./pages/RegisterAndOthers/RegisterBuyer";
 import ProtectedRoute from "./components/ProtectedRoute";
 import EmployeeDashboard from "./pages/AdminManagement/EmployeeDashboard";
-import DriverDashboard from "./pages/LogisticsManagement/DriverDashboard";
+
 
 import PayrollList from "./pages/FinanceManagement/payrollList";
 import PayrollForm from "./pages/FinanceManagement/payrollForm";
@@ -25,27 +25,9 @@ import EmployeeLatestPayroll from "./pages/FinanceManagement/employee";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements } from "@stripe/react-stripe-js";
 
-// Dashboard & Sidebar
-import Dashboard from "./pages/WarehouseManagement/Dashboard";
-import ModuleSidebar from "./pages/WarehouseManagement/ModuleSidebar";
-import SummarySidebar from "./pages/WarehouseManagement/SummarySidebar";
-
-// Staff
-import AddStaff from "./pages/WarehouseManagement/AddStaff";
-import StaffList from "./pages/WarehouseManagement/StaffList";
-import EditStaff from "./pages/WarehouseManagement/EditStaff";
-
-// Stock
-import AddStockBatch from "./pages/WarehouseManagement/AddStockBatch";
-import StockBatchList from "./pages/WarehouseManagement/StockBatchList";
-import EditStockBatch from "./pages/WarehouseManagement/EditStockBatch";
-
-// Warehouse
-import Warehouse from "./pages/WarehouseManagement/Warehouse";
-
-// Summary
-import SummaryPage from "./pages/WarehouseManagement/SummaryPage";
-
+import DriverDashboard from "./pages/LogisticsManagement/DriverDashboard";
+import Vehicles from "./pages/LogisticsManagement/Vehicle";
+import VehicleCreate from "./pages/LogisticsManagement/VehicleCreate";
 
 
 const stripePromise = loadStripe(
@@ -84,12 +66,34 @@ const App: React.FC = () => {
         path="/warehouse"
         element={
           <ProtectedRoute allowedRoles={["InventoryManager", "admin"]}>
-            <Dashboard />
+            <WarehouseDashboard />
           </ProtectedRoute>
         }
       />
-
-      {/* Finance */}
+      <Route
+        path="/logistics"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <LogisticsDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/driver"
+        element={
+          <ProtectedRoute allowedRoles={["Driver", "admin"]}>
+            <DriverDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin/employees"
+        element={
+          <ProtectedRoute allowedRoles={["admin"]}>
+            <EmployeeDashboard />
+          </ProtectedRoute>
+        }
+      />
       <Route
         path="/finance"
         element={
@@ -98,6 +102,9 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       >
+
+      {/* Finance Routes */}
+      
         <Route index element={<FinanceDashboard />} />
         <Route path="payrolls" element={<PayrollList />} />
         <Route path="payrolls/add" element={<PayrollForm />} />
@@ -114,99 +121,30 @@ const App: React.FC = () => {
             </Elements>
           }
         />
-
         <Route path="payment/list" element={<PaymentsList />} />
       </Route>
 
+      {/* Logistics Routes */}
+
       <Route
-        path="/logistics"
+        path="/logistics/vehicle"
         element={
           <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
-            <LogisticsDashboard />
+            <Vehicles />
           </ProtectedRoute>
         }
-      />
+      ></Route>
 
       <Route
-        path="/driver"
+        path="/logistics/vehicle/create"
         element={
-          <ProtectedRoute allowedRoles={["Driver", "admin"]}>
-            <DriverDashboard />
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <VehicleCreate />
           </ProtectedRoute>
         }
-      />
-
-      <Route
-        path="/admin/employees"
-        element={
-          <ProtectedRoute allowedRoles={["admin"]}>
-            <EmployeeDashboard />
-          </ProtectedRoute>
-        }
-      />
+      ></Route>
 
 
-      {/* Staff Module */}
-        <Route
-          path="/staff/*"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <ModuleSidebar module="staff" />
-              <div style={{ flex: 1, padding: 20 }}>
-                <Routes>
-                  <Route path="list" element={<StaffList />} />
-                  <Route path="add" element={<AddStaff />} />
-                  <Route path="edit/:id" element={<EditStaff />} />
-                  <Route path="*" element={<Navigate to="list" />} /> {/* ✅ Fixed */}
-                </Routes>
-              </div>
-            </div>
-          }
-        />
-
-        {/* Stock Module */}
-        <Route
-          path="/stock-batches/*"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <ModuleSidebar module="stock" />
-              <div style={{ flex: 1, padding: 20 }}>
-                <Routes>
-                  <Route path="list" element={<StockBatchList />} />
-                  <Route path="add" element={<AddStockBatch />} />
-                  <Route path="edit/:id" element={<EditStockBatch />} />
-                  <Route path="*" element={<Navigate to="list" />} /> {/* ✅ Fixed */}
-                </Routes>
-              </div>
-            </div>
-          }
-        />
-
-        {/* Warehouse Module */}
-        <Route
-          path="/storages"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <ModuleSidebar module="warehouse" />
-              <div style={{ flex: 1, padding: 20 }}>
-                <Warehouse />
-              </div>
-            </div>
-          }
-        />
-
-        {/* Summary Module */}
-        <Route
-          path="/summary"
-          element={
-            <div style={{ display: "flex", minHeight: "100vh" }}>
-              <SummarySidebar />
-              <div style={{ flex: 1, padding: 20 }}>
-                <SummaryPage />
-              </div>
-            </div>
-          }
-        />
     </Routes>
   );
 };
