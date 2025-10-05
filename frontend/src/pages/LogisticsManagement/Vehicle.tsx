@@ -361,7 +361,7 @@ const Vehicles: React.FC = () => {
           </p>
           {!searchTerm && statusFilter === 'all' && (
             <button
-              onClick={() => navigate('/logistics/vehicles/create')}
+              onClick={() => navigate('/logistics/vehicle/create')}
               className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg font-medium transition-all"
             >
               <Plus className="h-5 w-5" />
@@ -432,7 +432,7 @@ const Vehicles: React.FC = () => {
                 {/* Actions */}
                 <div className="flex gap-2 pt-4 border-t border-gray-100">
                   <button
-                    onClick={() => navigate(`/logistics/vehicles/${vehicle._id}`)}
+                    onClick={() => navigate(`/logistics/vehicle/${vehicle._id}`)}
                     className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 bg-green-50 hover:bg-green-100 text-green-700 rounded-lg transition-all font-medium"
                   >
                     <Eye className="h-4 w-4" />
