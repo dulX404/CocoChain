@@ -7,6 +7,7 @@ import {
     MdMessage,
     MdSettings,
     MdLogout,
+    MdAttachMoney,
 } from "react-icons/md";
 
 interface NavItem {
@@ -20,9 +21,15 @@ interface NavItem {
 const navItems: NavItem[] = [
     {
         name: "Dashboard",
-        path: "/dashboard",
+        path: "/users/dashboard",
         icon: <MdDashboard size={20} />,
         description: "Overview & Analytics"
+    },
+     {
+        name: "Finance Tracker",
+        path: "/users/finance",
+        icon: <MdAttachMoney size={20} />,
+        description: "Track Income & Expenses"
     },
     {
         name: "My Listings",
