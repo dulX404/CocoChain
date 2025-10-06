@@ -25,6 +25,10 @@ const Login = () => {
     try {
       const res = await loginUser({ email, password });
       localStorage.setItem("user", JSON.stringify(res.data));
+       if (res.data.token) {
+      localStorage.setItem("token", res.data.token);
+    }
+    
       setUserRole(res.data.role); // save role
 
       switch (res.data.role) {
@@ -59,6 +63,7 @@ const Login = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("user"); // clear user session
+    localStorage.removeItem("token"); // ← Add this clear token
     setUserRole(null); // reset role
     navigate("/login");
   };
@@ -115,7 +120,7 @@ const Login = () => {
         </p>
 
         <p className="mt-6 text-lg text-black">
-          <strong>New Farmer:</strong>{" "}
+          <strong>New Farmer/Buyer:</strong>{" "}
           <Link to="/register" className="text-green-700 font-bold no-underline">
             Register here
           </Link>

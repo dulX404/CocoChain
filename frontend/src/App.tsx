@@ -42,6 +42,8 @@ import MyListings from "./pages/MarketspaceManagement/Farmer/MyListings";
 import AddListing from "./pages/MarketspaceManagement/Farmer/AddListing";
 import FarmerDashboard from "./pages/MarketspaceManagement/Farmer/FarmerDashboard";
 import FarmerFinanceTracker from "./pages/MarketspaceManagement/Farmer/FarmerFinanceTracker";
+import FarmerAnalytics from "./pages/MarketspaceManagement/Farmer/FarmerAnalytics";
+
 
 
 // Finance Management
@@ -114,6 +116,13 @@ const App: React.FC = () => {
           element={
             <ProtectedRoute allowedRoles={["user", "admin"]}>
               <FarmerFinanceTracker />
+            </ProtectedRoute>
+          }
+        /><Route
+          path="/users/analytics"
+          element={
+            <ProtectedRoute allowedRoles={["user", "admin"]}>
+              <FarmerAnalytics/>
             </ProtectedRoute>
           }
         />
