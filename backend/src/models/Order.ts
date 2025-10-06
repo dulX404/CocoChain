@@ -6,7 +6,7 @@ export interface IOrder extends Document {
     listingId: mongoose.Types.ObjectId;
     quantity: number;
     driver?: mongoose.Types.ObjectId;
-    status: "pending" | "in_transit" | "delivered" | "canceled" | "rejected";
+    status: "pending" | "in_transit" | "delivered" | "canceled" | "rejected" | "return";
     payment: "not-approved" | "approved";
     createdAt: Date;
     updatedAt: Date;
@@ -18,8 +18,12 @@ const OrderSchema = new Schema<IOrder>(
         farmerId: { type: String, required: true },
         listingId: { type: Schema.Types.ObjectId, ref: "Listing", required: true },
         quantity: { type: Number, required: true },
-        driver: {type: Schema.Types.ObjectId,ref: 'DriverProfile',default: null}, //Updated
-        status: { type: String, enum: ["pending", "in_transit", "delivered"], default: "pending" },
+        driver: {type: Schema.Types.ObjectId, ref: 'DriverProfile', default: null},
+        status: { 
+            type: String, 
+            enum: ["pending", "in_transit", "delivered", "canceled", "rejected", "return"], 
+            default: "pending" 
+        },
         payment: { type: String, enum: ["not-approved", "approved"], default: "not-approved" },
     },
     { timestamps: true }
