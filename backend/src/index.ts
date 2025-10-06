@@ -33,7 +33,7 @@ import vehicleRoutes from "./routes/vehicleRoutes.js";
 import driverProfileRoutes from "./routes/driverProfileRoutes.js"
 import orderAssignmentRoutes from './routes/orderAssignmentRoutes.js'
 import driverDeliveryRoutes from './routes/driverDeliveryRoutes.js'
-import driverExpnseRoutes from './routes/driverExpenseRoutes.js'
+import driverExpenseRoutes from './routes/driverExpenseRoutes.js'
 import managerExpenseRoutes from './routes/managerExpenseRoutes.js'
 
 //nimesh routes
@@ -108,7 +108,7 @@ app.use("/api/vehicle", vehicleRoutes);
 app.use('/api/driverprofile' , driverProfileRoutes);
 app.use('/api/order-assignment', orderAssignmentRoutes)
 app.use('/api/driver-delivery', driverDeliveryRoutes)
-app.use('/api/driver-expense', driverExpnseRoutes);
+app.use('/api/driver-expense', driverExpenseRoutes);
 app.use('/api/manager-expense', managerExpenseRoutes);
 
 app.get("/", (req, res) => {
