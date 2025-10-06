@@ -38,6 +38,7 @@ import managerExpenseRoutes from './routes/managerExpenseRoutes.js'
 
 //nimesh routes
 import farmerFinanceRoutes from "./routes/farmerFinanceRoutes.js"
+import framerRoutes from "./routes/farmerRoutes.js"
 
 
 dotenv.config();
@@ -89,6 +90,7 @@ app.use(morgan("dev"));
 // Routes
 app.use("/api/user", userRoutes);
 app.use("/api/farmer-finance", farmerFinanceRoutes);
+app.use("/api/farmer-analytics", framerRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/orders", orderRoutes);
 

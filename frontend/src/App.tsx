@@ -42,6 +42,8 @@ import MyListings from "./pages/MarketspaceManagement/Farmer/MyListings";
 import AddListing from "./pages/MarketspaceManagement/Farmer/AddListing";
 import FarmerDashboard from "./pages/MarketspaceManagement/Farmer/FarmerDashboard";
 import FarmerFinanceTracker from "./pages/MarketspaceManagement/Farmer/FarmerFinanceTracker";
+import FarmerAnalytics from "./pages/MarketspaceManagement/Farmer/FarmerAnalytics";
+
 
 
 // Finance Management
@@ -64,6 +66,7 @@ import OrderAssignment from "./pages/LogisticsManagement/OrderAssignment";
 import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
 import DriverVehicle from "./pages/LogisticsManagement/DriverVehicle";
+import FarmerSettings from "./pages/MarketspaceManagement/Farmer/FarmerSettings";
 
 // Stripe Configuration
 const stripePromise = loadStripe(
@@ -116,6 +119,20 @@ const App: React.FC = () => {
               <FarmerFinanceTracker />
             </ProtectedRoute>
           }
+        /><Route
+          path="/users/analytics"
+          element={
+            <ProtectedRoute allowedRoles={["user", "admin"]}>
+              <FarmerAnalytics/>
+            </ProtectedRoute>
+          }
+        /><Route 
+        path="/users/settings"
+        element={
+          <ProtectedRoute allowedRoles={["user"]}>
+            <FarmerSettings/>
+          </ProtectedRoute>
+        }
         />
 
       {/* ==================== MARKETSPACE ROUTES ==================== */}

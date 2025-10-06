@@ -1,5 +1,5 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
     MdDashboard,
     MdListAlt,
@@ -33,35 +33,48 @@ const navItems: NavItem[] = [
     },
     {
         name: "My Listings",
-        path: "/my-listings",
+        path: "/users/my-listings",
         icon: <MdListAlt size={20} />,
         description: "Manage Products"
     },
     {
         name: "Orders",
-        path: "/orders",
+        path: "/users/orders",
         icon: <MdShoppingCart size={20} />,
         badge: 3,
         description: "Active Orders"
     },
     {
         name: "Messages",
-        path: "/messages",
+        path: "/users/messages",
         icon: <MdMessage size={20} />,
         badge: 5,
         description: "Customer Chat"
     },
     {
         name: "Settings",
-        path: "/settings",
+        path: "/users/settings",
         icon: <MdSettings size={20} />,
         description: "Preferences"
     },
 ];
 
-const MarketspaceOrderManagementNavbar: React.FC = () => {
+const FarmerNavbar: React.FC = () => {
+    const navigate = useNavigate();
+
     const handleLogout = () => {
-        console.log('Logging out...');
+        // Clear all authentication data from localStorage
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        
+        // Optional: Clear any other stored data
+        // localStorage.clear(); // Use this if you want to clear everything
+        
+        // Redirect to login page
+        navigate('/login');
+        
+        // Optional: Show a success message (if you have a toast/notification system)
+        console.log('Logged out successfully');
     };
 
     return (
@@ -138,4 +151,4 @@ const MarketspaceOrderManagementNavbar: React.FC = () => {
     );
 };
 
-export default MarketspaceOrderManagementNavbar;
+export default FarmerNavbar;

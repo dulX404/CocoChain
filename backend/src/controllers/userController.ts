@@ -170,26 +170,6 @@ export const authUser = async (req: Request, res: Response) => {
 };
 
 // ---------------------
-// GET USER PROFILE
-// ---------------------
-export const getUserProfile = async (req: any, res: Response) => {
-    try {
-        const user = await User.findById(req.user._id).select("-password").exec() as IUser | null;
-        if (!user) return res.status(404).json({ message: "User not found" });
-
-        res.json({
-            _id: user._id,
-            name: user.name,
-            email: user.email,
-            phone: user.phone,
-            role: user.role,
-        });
-    } catch (error: any) {
-        res.status(500).json({ message: error.message });
-    }
-};
-
-// ---------------------
 // FORGOT PASSWORD OTP
 // ---------------------
 export const forgotPasswordOTP = async (req: Request, res: Response) => {
@@ -253,27 +233,195 @@ export const resetPasswordOTP = async (req: Request, res: Response) => {
 
     res.json({ message: "Password changed successfully" });
 };
-/*
 // ---------------------
-// USER DASHBOARD
+// GET USER PROFILE WITH ADDITIONAL INFO
 // ---------------------
-export const getUserDashboard = async (req: any, res: Response) => {
+export const getMyProfile = async (req: any, res: Response) => {
     try {
-        const userId = req.user._id;
+        // req.user comes from protect middleware
+        const user = await User.findById(req.user._id).select("-password -otp -otpExpire -emailVerificationOTP -emailVerificationExpire").exec() as IUser | null;
+        
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
 
-        const farms = await Farm.find({ user: userId })
-            .populate({
-                path: "products",
-                select: "name category price createdAt",
-            })
-            .select("name address district products createdAt")
-            .exec();
-
-        res.json({ farms });
+        res.json({
+            success: true,
+            data: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                address: user.address,
+                city: user.city,
+                district: user.district,
+                nic: user.nic,
+                gender: user.gender,
+                dateOfBirth: user.dateOfBirth,
+                isVerified: user.isVerified,
+                createdAt: user.createdAt,
+                updatedAt: user.updatedAt
+            }
+        });
     } catch (error: any) {
         res.status(500).json({ message: error.message });
     }
-};*/
+};
+
+// ---------------------
+// UPDATE PROFILE INFORMATION
+// ---------------------
+export const updateMyProfile = async (req: any, res: Response) => {
+    try {
+        const userId = req.user._id;
+        const { name, phone, address, city, district, nic, gender, dateOfBirth } = req.body;
+
+        const user = await User.findById(userId).exec() as IUser | null;
+        
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // Update basic info
+        if (name) user.name = name;
+        if (phone) user.phone = phone;
+        
+        // Update optional profile fields
+        if (address !== undefined) user.address = address;
+        if (city !== undefined) user.city = city;
+        if (district !== undefined) user.district = district;
+        if (nic !== undefined) user.nic = nic;
+        if (gender !== undefined) user.gender = gender;
+        if (dateOfBirth !== undefined) user.dateOfBirth = new Date(dateOfBirth);
+
+        await user.save();
+
+        res.json({
+            success: true,
+            message: "Profile updated successfully",
+            data: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                phone: user.phone,
+                role: user.role,
+                address: user.address,
+                city: user.city,
+                district: user.district,
+                nic: user.nic,
+                gender: user.gender,
+                dateOfBirth: user.dateOfBirth
+            }
+        });
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// ---------------------
+// UPDATE EMAIL (requires re-verification)
+// ---------------------
+export const updateMyEmail = async (req: any, res: Response) => {
+    try {
+        const userId = req.user._id;
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({ message: "Email and password are required" });
+        }
+
+        const user = await User.findById(userId).exec() as IUser | null;
+        
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // Verify password before allowing email change
+        const isMatch = await user.matchPassword(password);
+        if (!isMatch) {
+            return res.status(401).json({ message: "Incorrect password" });
+        }
+
+        // Check if new email is already taken
+        const emailExists = await User.findOne({ email, _id: { $ne: userId } }).exec();
+        if (emailExists) {
+            return res.status(400).json({ message: "Email already in use" });
+        }
+
+        // Generate OTP for new email verification
+        const otp = Math.floor(100000 + Math.random() * 900000);
+        const otpExpire = new Date(Date.now() + 10 * 60 * 1000);
+
+        user.email = email;
+        user.isVerified = false;
+        user.emailVerificationOTP = otp;
+        user.emailVerificationExpire = otpExpire;
+        await user.save();
+
+        // Send verification email
+        const message = `Your CocoChain email change verification code is ${otp}. It expires in 10 minutes.`;
+        await sendEmail({
+            to: user.email,
+            subject: "Verify your new email",
+            text: message,
+        });
+
+        res.json({
+            success: true,
+            message: "Email updated. Please verify your new email with the OTP sent."
+        });
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// ---------------------
+// CHANGE PASSWORD (while logged in)
+// ---------------------
+export const changeMyPassword = async (req: any, res: Response) => {
+    try {
+        const userId = req.user._id;
+        const { currentPassword, newPassword, confirmPassword } = req.body;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+            return res.status(400).json({ 
+                message: "Current password, new password, and confirm password are required" 
+            });
+        }
+
+        if (newPassword !== confirmPassword) {
+            return res.status(400).json({ message: "New passwords do not match" });
+        }
+
+        if (newPassword.length < 6) {
+            return res.status(400).json({ message: "Password must be at least 6 characters" });
+        }
+
+        const user = await User.findById(userId).exec() as IUser | null;
+        
+        if (!user) {
+            return res.status(404).json({ message: "User not found" });
+        }
+
+        // Verify current password
+        const isMatch = await user.matchPassword(currentPassword);
+        if (!isMatch) {
+            return res.status(401).json({ message: "Current password is incorrect" });
+        }
+
+        // Update password (will be hashed by pre-save hook)
+        user.password = newPassword;
+        await user.save();
+
+        res.json({
+            success: true,
+            message: "Password changed successfully"
+        });
+    } catch (error: any) {
+        res.status(500).json({ message: error.message });
+    }
+};
 
 // Get all employees with optional filtering
 export const getEmployees = async (req: Request, res: Response) => {
