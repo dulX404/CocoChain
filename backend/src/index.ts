@@ -100,7 +100,7 @@ app.use("/api/payments", paymentRoutes);
 
 
 app.use("/api/vehicle", vehicleRoutes);
-app.use('/api/driverprofile' , driverProfileRoutes);
+app.use('/api/driverprofile', driverProfileRoutes);
 app.use('/api/order-assignment', orderAssignmentRoutes)
 app.use('/api/driver-delivery', driverDeliveryRoutes)
 app.use('/api/driver-expense', driverExpnseRoutes);

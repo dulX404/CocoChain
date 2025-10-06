@@ -18,7 +18,7 @@ const OrderSchema = new Schema<IOrder>(
         farmerId: { type: String, required: true },
         listingId: { type: Schema.Types.ObjectId, ref: "Listing", required: true },
         quantity: { type: Number, required: true },
-        driver: {type: Schema.Types.ObjectId,ref: 'DriverProfile',default: null}, //Updated
+        driver: { type: Schema.Types.ObjectId, ref: 'DriverProfile', default: null }, //Updated
         status: { type: String, enum: ["pending", "in_transit", "delivered"], default: "pending" },
         payment: { type: String, enum: ["not-approved", "approved"], default: "not-approved" },
     },

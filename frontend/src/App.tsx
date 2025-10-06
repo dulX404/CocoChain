@@ -61,7 +61,6 @@ import OrderAssignment from "./pages/LogisticsManagement/OrderAssignment";
 import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
 
-
 // Stripe Configuration
 const stripePromise = loadStripe(
   "pk_test_51S2T3hABS5ohUB436XBTU0qqaKLIBZwg0FXU7cslaMFnRI0XznqUs72XfTAM3oVBV0mq7ty17RZbDNJiDHLZRZov00v27xqMuy"
@@ -99,15 +98,6 @@ const App: React.FC = () => {
       />
 
       {/* ==================== MARKETSPACE ROUTES ==================== */}
-      <Route
-        path="/marketspace"
-        element={
-          <ProtectedRoute allowedRoles={["admin", "buyer"]}>
-            <MarketspaceDashboard />
-          </ProtectedRoute>
-        }
-      />
-
       <Route path="/listings" element={<MyListings />} />
 
       <Route
@@ -126,7 +116,7 @@ const App: React.FC = () => {
         element={
           <ProtectedRoute allowedRoles={["farmOwner", "user"]}>
             <RoleBasedMarketspaceLayout>
-              <AddListing onSuccess={() => {}} onClose={() => {}} />
+              <AddListing onSuccess={() => { }} onClose={() => { }} />
             </RoleBasedMarketspaceLayout>
           </ProtectedRoute>
         }
@@ -206,7 +196,7 @@ const App: React.FC = () => {
 
       {/* ==================== FINANCE MANAGEMENT ==================== */}
       <Route
-        path="/finance"
+        path="/finance/*"
         element={
           <ProtectedRoute allowedRoles={["FinanceManager", "admin"]}>
             <Outlet />
@@ -249,7 +239,6 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
-
       <Route
         path="/logistics/vehicle/create"
         element={
@@ -258,7 +247,6 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
-
       <Route
         path="/logistics/vehicle/:id"
         element={
@@ -287,7 +275,6 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
-
       <Route
         path="/logistics/driverManagement/create"
         element={
@@ -296,7 +283,6 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
-
       <Route
         path="/logistics/driverManagement/:id"
         element={
@@ -315,8 +301,6 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
-
-      
       <Route
         path="/driver/deliveries"
         element={
@@ -325,7 +309,6 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
-
       <Route
         path="/driver/expenses"
         element={
@@ -334,7 +317,6 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
-
 
       {/* ==================== 404 FALLBACK ==================== */}
       <Route

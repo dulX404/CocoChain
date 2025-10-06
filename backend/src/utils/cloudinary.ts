@@ -37,39 +37,39 @@ const diskStorage = multer.diskStorage({
 });
 
 // ✅ Cloudinary storage for listings
-// const cloudStorage = CLOUDINARY_ENABLED
-//   ? new CloudinaryStorage({
-//     cloudinary,
-//     params: async (_req, file) => ({
-//       folder: `listings/${file.fieldname}`,
-//       resource_type: "image",
-//       public_id: `${Date.now()}-${file.originalname}`,
-//     }),
-//   })
-//   : undefined;
+const cloudStorage = CLOUDINARY_ENABLED
+  ? new CloudinaryStorage({
+    cloudinary,
+    params: async (_req, file) => ({
+      folder: `listings/${file.fieldname}`,
+      resource_type: "image",
+      public_id: `${Date.now()}-${file.originalname}`,
+    }),
+  })
+  : undefined;
 
-// // ✅ Middleware exports
+// ✅ Middleware exports
 export const uploadPaymentSlips = multer({ storage: diskStorage });
-// export const uploadToCloudinary = CLOUDINARY_ENABLED
-//   ? multer({ storage: cloudStorage! })
-//   : uploadPaymentSlips; // fallback to disk if Cloudinary not configured
+export const uploadToCloudinary = CLOUDINARY_ENABLED
+  ? multer({ storage: cloudStorage! })
+  : uploadPaymentSlips; // fallback to disk if Cloudinary not configured
 
-// // ✅ Manual upload helper function
-// export const uploadFileToCloudinary = async (filePath: string) => {
-//   if (!CLOUDINARY_ENABLED) {
-//     return {
-//       url: filePath,
-//       public_id: filePath.split("/").pop() || "",
-//     };
-//   }
+// ✅ Manual upload helper function
+export const uploadFileToCloudinary = async (filePath: string) => {
+  if (!CLOUDINARY_ENABLED) {
+    return {
+      url: filePath,
+      public_id: filePath.split("/").pop() || "",
+    };
+  }
 
-//   const result = await cloudinary.uploader.upload(filePath, {
-//     folder: "refunds",
-//   });
+  const result = await cloudinary.uploader.upload(filePath, {
+    folder: "refunds",
+  });
 
-//   fs.unlinkSync(filePath); // remove local file after upload
-//   return { url: result.secure_url, public_id: result.public_id };
-// };
+  fs.unlinkSync(filePath); // remove local file after upload
+  return { url: result.secure_url, public_id: result.public_id };
+};
 
-// // ✅ Export Cloudinary instance for direct use elsewhere
+// ✅ Export Cloudinary instance for direct use elsewhere
 export default cloudinary;
