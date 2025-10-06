@@ -36,6 +36,10 @@ import driverDeliveryRoutes from './routes/driverDeliveryRoutes.js'
 import driverExpnseRoutes from './routes/driverExpenseRoutes.js'
 import managerExpenseRoutes from './routes/managerExpenseRoutes.js'
 
+//nimesh routes
+import farmerFinanceRoutes from "./routes/farmerFinanceRoutes.js"
+
+
 dotenv.config();
 
 const app = express();
@@ -84,6 +88,7 @@ app.use(morgan("dev"));
 
 // Routes
 app.use("/api/user", userRoutes);
+app.use("/api/farmer-finance", farmerFinanceRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/orders", orderRoutes);
 
