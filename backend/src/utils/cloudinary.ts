@@ -6,7 +6,7 @@ import { CloudinaryStorage } from "multer-storage-cloudinary";
 
 dotenv.config();
 
-// ✅ Cloudinary environment variables
+// ✅ Load environment variables
 const CLOUDINARY_CLOUD_NAME = process.env.CLOUDINARY_CLOUD_NAME;
 const CLOUDINARY_API_KEY = process.env.CLOUDINARY_API_KEY;
 const CLOUDINARY_API_SECRET = process.env.CLOUDINARY_API_SECRET;
@@ -22,13 +22,14 @@ if (CLOUDINARY_ENABLED) {
     api_secret: CLOUDINARY_API_SECRET!,
     secure: true,
   });
+  console.log("✅ Cloudinary configured successfully.");
 } else {
   console.warn(
-    "⚠️ Cloudinary environment variables are missing. Cloud uploads will fail or fallback to local storage."
+    "⚠️ Cloudinary environment variables missing. Falling back to local storage."
   );
 }
 
-// ✅ Local disk storage (for payment slips or fallback)
+// ✅ Local storage (fallback for payment slips or when Cloudinary is disabled)
 const diskStorage = multer.diskStorage({
   destination: "uploads/",
   filename: (_req, file, cb) => {
@@ -36,7 +37,7 @@ const diskStorage = multer.diskStorage({
   },
 });
 
-// ✅ Cloudinary storage for listings
+// ✅ Cloudinary storage (for listings or images)
 const cloudStorage = CLOUDINARY_ENABLED
   ? new CloudinaryStorage({
     cloudinary,
@@ -48,13 +49,14 @@ const cloudStorage = CLOUDINARY_ENABLED
   })
   : undefined;
 
-// ✅ Middleware exports
+// ✅ Multer middleware exports
 export const uploadPaymentSlips = multer({ storage: diskStorage });
+
 export const uploadToCloudinary = CLOUDINARY_ENABLED
   ? multer({ storage: cloudStorage! })
   : uploadPaymentSlips; // fallback to disk if Cloudinary not configured
 
-// ✅ Manual upload helper function
+// ✅ Helper to manually upload files to Cloudinary
 export const uploadFileToCloudinary = async (filePath: string) => {
   if (!CLOUDINARY_ENABLED) {
     return {
