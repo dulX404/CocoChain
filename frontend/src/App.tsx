@@ -63,7 +63,7 @@ import DriverDetails from "./pages/LogisticsManagement/DriverDetails";
 import OrderAssignment from "./pages/LogisticsManagement/OrderAssignment";
 import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
-
+import DriverVehicle from "./pages/LogisticsManagement/DriverVehicle";
 
 // Stripe Configuration
 const stripePromise = loadStripe(
@@ -355,6 +355,14 @@ const App: React.FC = () => {
         }
       />
 
+        <Route
+        path="/driver/vehicle"
+        element={
+          <ProtectedRoute allowedRoles={["Driver", "admin"]}>
+            <DriverVehicle />
+          </ProtectedRoute>
+        }
+      />
 
       {/* ==================== 404 FALLBACK ==================== */}
       <Route
@@ -365,4 +373,4 @@ const App: React.FC = () => {
   );
 };
 
-export default App;
+export default App
