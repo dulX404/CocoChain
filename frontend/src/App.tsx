@@ -66,6 +66,7 @@ import OrderAssignment from "./pages/LogisticsManagement/OrderAssignment";
 import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
 import DriverVehicle from "./pages/LogisticsManagement/DriverVehicle";
+import FarmerSettings from "./pages/MarketspaceManagement/Farmer/FarmerSettings";
 
 // Stripe Configuration
 const stripePromise = loadStripe(
@@ -125,6 +126,13 @@ const App: React.FC = () => {
               <FarmerAnalytics/>
             </ProtectedRoute>
           }
+        /><Route 
+        path="/users/settings"
+        element={
+          <ProtectedRoute allowedRoles={["user"]}>
+            <FarmerSettings/>
+          </ProtectedRoute>
+        }
         />
 
       {/* ==================== MARKETSPACE ROUTES ==================== */}
