@@ -66,6 +66,8 @@ import OrderAssignment from "./pages/LogisticsManagement/OrderAssignment";
 import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
 import DriverVehicle from "./pages/LogisticsManagement/DriverVehicle";
+import LiveTracking from "./pages/LogisticsManagement/LiveTracking";
+
 import FarmerSettings from "./pages/MarketspaceManagement/Farmer/FarmerSettings";
 
 // Stripe Configuration
@@ -342,6 +344,16 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/logistics/monitor"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <LiveTracking  />
+          </ProtectedRoute>
+        }
+      />
+
 
       {/* ==================== DRIVER ROUTES ==================== */}
       <Route

@@ -35,6 +35,7 @@ import orderAssignmentRoutes from './routes/orderAssignmentRoutes.js'
 import driverDeliveryRoutes from './routes/driverDeliveryRoutes.js'
 import driverExpenseRoutes from './routes/driverExpenseRoutes.js'
 import managerExpenseRoutes from './routes/managerExpenseRoutes.js'
+import driverLocationRoutes from './routes/driverLocationRoutes.js'
 
 //nimesh routes
 import farmerFinanceRoutes from "./routes/farmerFinanceRoutes.js"
@@ -112,6 +113,7 @@ app.use('/api/order-assignment', orderAssignmentRoutes)
 app.use('/api/driver-delivery', driverDeliveryRoutes)
 app.use('/api/driver-expense', driverExpenseRoutes);
 app.use('/api/manager-expense', managerExpenseRoutes);
+app.use('/api/driver-location', driverLocationRoutes);
 
 app.get("/", (req, res) => {
   res.send("API is running");
