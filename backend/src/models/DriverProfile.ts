@@ -17,6 +17,11 @@ export interface IDriverProfile extends Document {
     province: string;
     postalCode: string;
   };
+  currentLocation?: {
+    lat: number;
+    lng: number;
+    lastUpdated: Date;
+  };
   status: 'active' | 'inactive' | 'suspended' | 'on_leave';
   availability: 'available' | 'on_duty' | 'unavailable';
   currentVehicleId?: Schema.Types.ObjectId;

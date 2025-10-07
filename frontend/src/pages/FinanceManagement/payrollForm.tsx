@@ -86,7 +86,7 @@ const PayrollForm = () => {
   useEffect(() => {
     if (id) {
       axios
-        .get(`http://localhost:5000/api/payroll/${id}`)
+        .get(`http://localhost:5001/api/payroll/${id}`)
         .then((res) => {
           const basicSalary = res.data.basicSalary || 0;
           const updated = {
@@ -153,7 +153,7 @@ const PayrollForm = () => {
 
       if (value.startsWith("EMP")) {
         try {
-          const res = await axios.get(`http://localhost:5000/api/staff/${value}`);
+          const res = await axios.get(`http://localhost:5001/api/staff/${value}`);
           const role = res.data.role;
           const basicSalary = ROLE_BASE[role] || 0;
           const perDaySalary = basicSalary / 30;
@@ -226,10 +226,10 @@ const PayrollForm = () => {
 
     try {
       if (id) {
-        await axios.put(`http://localhost:5000/api/payroll/${id}`, form);
+        await axios.put(`http://localhost:5001/api/payroll/${id}`, form);
         setSuccessMessage("✅ Payroll updated successfully!");
       } else {
-        await axios.post(`http://localhost:5000/api/payroll`, form);
+        await axios.post(`http://localhost:5001/api/payroll`, form);
         setSuccessMessage("✅ Payroll added successfully!");
       }
 

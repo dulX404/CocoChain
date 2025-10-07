@@ -18,7 +18,7 @@ const PaymentsList: React.FC = () => {
   const [editSlipUrl, setEditSlipUrl] = useState<string>("");
 
   const fetchPayments = async () => {
-    const res = await axios.get("http://localhost:5000/api/payments");
+    const res = await axios.get("http://localhost:5001/api/payments");
     setPayments(res.data);
   };
 
@@ -35,7 +35,7 @@ const PaymentsList: React.FC = () => {
 
   const saveEdit = async () => {
     if (!editingId) return;
-    await axios.put(`http://localhost:5000/api/payments/${editingId}`, {
+    await axios.put(`http://localhost:5001/api/payments/${editingId}`, {
       amount: editAmount,
       slipUrl: editSlipUrl,
     });
@@ -45,13 +45,13 @@ const PaymentsList: React.FC = () => {
 
   const handleStatusChange = async (id: string, newStatus: string, method: string) => {
     if (method === "card") return;
-    await axios.put(`http://localhost:5000/api/payments/${id}`, { status: newStatus });
+    await axios.put(`http://localhost:5001/api/payments/${id}`, { status: newStatus });
     fetchPayments();
   };
 
   const handleDelete = async (id: string) => {
     if (window.confirm("Are you sure you want to delete this payment?")) {
-      await axios.delete(`http://localhost:5000/api/payments/${id}`);
+      await axios.delete(`http://localhost:5001/api/payments/${id}`);
       fetchPayments();
     }
   };
