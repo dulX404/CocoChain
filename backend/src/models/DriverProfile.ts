@@ -120,6 +120,11 @@ const driverProfileSchema = new Schema<IDriverProfile>(
       min: 0,
       max: 100
     },
+    currentLocation: {
+      lat: { type: Number },
+      lng: { type: Number },
+      lastUpdated: { type: Date }
+    },
     totalDistanceDriven: {
       type: Number,
       default: 0
