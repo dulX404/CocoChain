@@ -29,7 +29,7 @@ const Login = () => {
 
       switch (res.data.role) {
         case "user":
-          navigate("/users");
+          navigate("/users/dashboard");
           break;
         case "admin":
           navigate("/admin/employees");
@@ -47,7 +47,7 @@ const Login = () => {
           navigate("/finance");
           break;
         case "buyer":
-          navigate("/marketspace");
+          navigate("/marketplace");
           break;
         default:
           navigate("/");

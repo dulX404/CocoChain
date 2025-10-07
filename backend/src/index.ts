@@ -11,8 +11,9 @@ import cookieParser from "cookie-parser";
 import listingRoutes from "./routes/listingRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import http from "http";
-import { Server as SocketIOServer } from "socket.io";
-import chatHandler from "./sockets/chatHandler.js";
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+
 
 //Hiba Routes
 import staffRouter from "./routes/staff.js";
@@ -33,10 +34,11 @@ import vehicleRoutes from "./routes/vehicleRoutes.js";
 import driverProfileRoutes from "./routes/driverProfileRoutes.js"
 import orderAssignmentRoutes from './routes/orderAssignmentRoutes.js'
 import driverDeliveryRoutes from './routes/driverDeliveryRoutes.js'
-import driverExpnseRoutes from './routes/driverExpenseRoutes.js'
+import driverExpenseRoutes from './routes/driverExpenseRoutes.js'
 import managerExpenseRoutes from './routes/managerExpenseRoutes.js'
 
-dotenv.config();
+//nimesh routes
+import farmerFinanceRoutes from "./routes/farmerFinanceRoutes.js"
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5001;
@@ -48,14 +50,17 @@ console.log("Cloudinary Config Check:", {
 
 
 const envPath = path.resolve(process.cwd(), ".env");
-const server = http.createServer(app);
+const server = createServer(app);
 
-const io = new SocketIOServer(server, {
+// Socket.io setup with CORS
+const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173",
-    credentials: true,
-  },
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    methods: ["GET", "POST"],
+    credentials: true
+  }
 });
+
 
 // Verify required environment variables
 if (
@@ -69,12 +74,6 @@ if (
   process.exit(1);
 }
 
-// check chat server connections
-io.on("connection", (socket) => {
-  console.log("🟢 New client connected:", socket.id);
-  chatHandler(io, socket);
-});
-
 // Middleware
 app.use(cors());
 app.use(express.json()); // << Parse JSON bodies
@@ -84,6 +83,7 @@ app.use(morgan("dev"));
 
 // Routes
 app.use("/api/user", userRoutes);
+app.use("/api/farmer-finance", farmerFinanceRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/orders", orderRoutes);
 
@@ -103,12 +103,13 @@ app.use("/api/vehicle", vehicleRoutes);
 app.use('/api/driverprofile', driverProfileRoutes);
 app.use('/api/order-assignment', orderAssignmentRoutes)
 app.use('/api/driver-delivery', driverDeliveryRoutes)
-app.use('/api/driver-expense', driverExpnseRoutes);
+app.use('/api/driver-expense', driverExpenseRoutes);
 app.use('/api/manager-expense', managerExpenseRoutes);
 
 app.get("/", (req, res) => {
   res.send("API is running");
 });
+
 
 async function startServer() {
   try {

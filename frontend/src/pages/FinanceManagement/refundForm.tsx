@@ -44,10 +44,10 @@ const UserRefund: React.FC = () => {
         digits.length > 3
           ? "Order ID cannot have more than 3 digits"
           : digits.length > 0 && !/^\d{1,3}$/.test(digits)
-          ? "Only numbers allowed after 'ORD-'"
-          : value.length === 7 && !validateOrderId(value)
-          ? "Order ID must be in format ORD-001"
-          : "",
+            ? "Only numbers allowed after 'ORD-'"
+            : value.length === 7 && !validateOrderId(value)
+              ? "Order ID must be in format ORD-001"
+              : "",
     }));
   };
 
@@ -60,8 +60,8 @@ const UserRefund: React.FC = () => {
         value.length > 0 && value.length < 10
           ? "Description must be at least 10 characters."
           : value.length > 50
-          ? "Description cannot exceed 50 characters."
-          : "",
+            ? "Description cannot exceed 50 characters."
+            : "",
     }));
   };
 
@@ -128,9 +128,8 @@ const UserRefund: React.FC = () => {
                 value={orderId}
                 onChange={handleOrderIdChange}
                 placeholder="ORD-001"
-                className={`w-full p-3 border rounded-lg bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-700 ${
-                  errors.orderId ? "border-red-500 bg-red-50" : "border-green-200"
-                }`}
+                className={`w-full p-3 border rounded-lg bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-700 ${errors.orderId ? "border-red-500 bg-red-50" : "border-green-200"
+                  }`}
               />
               {errors.orderId && <p className="mt-1 text-red-600 text-sm">{errors.orderId}</p>}
             </div>
@@ -142,9 +141,8 @@ const UserRefund: React.FC = () => {
                 value={description}
                 onChange={handleDescriptionChange}
                 placeholder="Describe the issue with your order..."
-                className={`w-full p-3 border rounded-lg bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-700 ${
-                  errors.description ? "border-red-500 bg-red-50" : "border-green-200"
-                }`}
+                className={`w-full p-3 border rounded-lg bg-green-50 focus:outline-none focus:ring-2 focus:ring-green-700 ${errors.description ? "border-red-500 bg-red-50" : "border-green-200"
+                  }`}
                 rows={4}
               />
               {errors.description && <p className="mt-1 text-red-600 text-sm">{errors.description}</p>}
@@ -155,9 +153,8 @@ const UserRefund: React.FC = () => {
             <div>
               <label className="block text-green-900 font-semibold mb-1">Upload Proof Images (max 10):</label>
               <div
-                className={`w-full border-2 border-dashed rounded-lg p-6 text-center cursor-pointer ${
-                  errors.files ? "border-red-500 bg-red-50" : "border-green-200 bg-green-50"
-                }`}
+                className={`w-full border-2 border-dashed rounded-lg p-6 text-center cursor-pointer ${errors.files ? "border-red-500 bg-red-50" : "border-green-200 bg-green-50"
+                  }`}
                 onClick={() => document.getElementById("fileInput")?.click()}
               >
                 <div className="text-green-900 font-medium">Click to select images or drag and drop</div>
@@ -211,9 +208,8 @@ const UserRefund: React.FC = () => {
             {/* Message */}
             {message && (
               <div
-                className={`mt-4 p-3 rounded text-center font-medium ${
-                  message.includes("successfully") ? "bg-green-100 text-green-900 border border-green-200" : "bg-red-100 text-red-900 border border-red-200"
-                }`}
+                className={`mt-4 p-3 rounded text-center font-medium ${message.includes("successfully") ? "bg-green-100 text-green-900 border border-green-200" : "bg-red-100 text-red-900 border border-red-200"
+                  }`}
               >
                 {message}
               </div>

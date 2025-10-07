@@ -12,9 +12,9 @@ const HomePage: React.FC = () => {
 
   const Logo = () => (
     <div className="w-16 h-16 flex items-center justify-center mb-4">
-      <img 
-        src="/logo.png" 
-        alt="CocoChain Logo" 
+      <img
+        src="/logo.png"
+        alt="CocoChain Logo"
         className="w-full h-full object-contain drop-shadow-lg"
       />
     </div>
@@ -51,7 +51,7 @@ const HomePage: React.FC = () => {
 
         {/* Navigation Buttons */}
         <div className={`flex flex-wrap justify-center gap-6 transform transition-all duration-1000 delay-300 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'}`}>
-          
+
           <button
             className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
             onClick={() => navigate("/users")}
@@ -66,7 +66,7 @@ const HomePage: React.FC = () => {
 
           <button
             className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
-            onClick={() => navigate("/marketspace")}
+            onClick={() => navigate("/marketplace")}
           >
             <div className="flex flex-col items-center space-y-3">
               <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
@@ -100,7 +100,7 @@ const HomePage: React.FC = () => {
             </div>
           </button>
 
-           <button
+          <button
             className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
             onClick={() => navigate("/driver")}
           >
@@ -111,7 +111,7 @@ const HomePage: React.FC = () => {
               <span className="font-semibold text-lg">Driver</span>
             </div>
           </button>
-          
+
 
           <button
             className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
@@ -125,17 +125,17 @@ const HomePage: React.FC = () => {
             </div>
           </button>
           <button
-  className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
-  onClick={() => navigate("/login")}
->
-  <div className="flex flex-col items-center space-y-3">
-    <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
-      {/* Optional icon */}
-      <span className="font-bold text-white">🔑</span>
-    </div>
-    <span className="font-semibold text-lg">Login</span>
-  </div>
-</button>
+            className="group bg-white hover:bg-green-50 text-green-700 hover:text-green-800 px-8 py-6 rounded-2xl hover:shadow-2xl transition-all duration-300 border-2 border-green-200 hover:border-green-300 min-w-[200px] transform hover:-translate-y-1"
+            onClick={() => navigate("/login")}
+          >
+            <div className="flex flex-col items-center space-y-3">
+              <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                {/* Optional icon */}
+                <span className="font-bold text-white">🔑</span>
+              </div>
+              <span className="font-semibold text-lg">Login</span>
+            </div>
+          </button>
 
 
         </div>

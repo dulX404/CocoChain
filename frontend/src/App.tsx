@@ -13,7 +13,7 @@ import RegisterBuyer from "./pages/RegisterAndOthers/RegisterBuyer";
 
 // Components
 import ProtectedRoute from "./components/ProtectedRoute";
-import RoleBasedMarketspaceLayout from "./components/RoleBasedMarketspaceLayout";
+import MarketspaceLayout from "./components/FarmerMarketspaceLayout";
 
 // Dashboards
 import UserDashboard from "./pages/UserManagement/UserDashboard";
@@ -40,6 +40,9 @@ import SummaryPage from "./pages/WarehouseManagement/SummaryPage";
 // Marketspace Management
 import MyListings from "./pages/MarketspaceManagement/Farmer/MyListings";
 import AddListing from "./pages/MarketspaceManagement/Farmer/AddListing";
+import FarmerDashboard from "./pages/MarketspaceManagement/Farmer/FarmerDashboard";
+import FarmerFinanceTracker from "./pages/MarketspaceManagement/Farmer/FarmerFinanceTracker";
+
 
 // Finance Management
 import PayrollList from "./pages/FinanceManagement/payrollList";
@@ -60,6 +63,7 @@ import DriverDetails from "./pages/LogisticsManagement/DriverDetails";
 import OrderAssignment from "./pages/LogisticsManagement/OrderAssignment";
 import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
+import DriverVehicle from "./pages/LogisticsManagement/DriverVehicle";
 
 // Stripe Configuration
 const stripePromise = loadStripe(
@@ -96,17 +100,61 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
+      <Route
+        path="/users/dashboard"
+        element={
+          <ProtectedRoute allowedRoles={["user", "admin"]}>
+            <FarmerDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/users/finance"
+        element={
+          <ProtectedRoute allowedRoles={["user", "admin"]}>
+            <FarmerFinanceTracker />
+          </ProtectedRoute>
+        }
+      />
 
       {/* ==================== MARKETSPACE ROUTES ==================== */}
+      <Route
+        path="/marketspace"
+        element={
+          <ProtectedRoute allowedRoles={["admin", "buyer"]}>
+            <MarketspaceDashboard />
+          </ProtectedRoute>
+        }
+      />
+
       <Route path="/listings" element={<MyListings />} />
 
       <Route
-        path="/my-listings"
+        path="/marketplace"
+        element={
+          <MarketplaceLayoutBuyer>
+            <AllListings />
+          </MarketplaceLayoutBuyer>
+        }
+      />
+
+      <Route
+        path="/listing/:id"
+        element={
+          <MarketplaceLayoutBuyer>
+            <ListingDetail />
+          </MarketplaceLayoutBuyer>
+        }
+      />
+
+      <Route
+        path="/users/my-listings"
         element={
           <ProtectedRoute allowedRoles={["farmOwner", "admin", "user"]}>
-            <RoleBasedMarketspaceLayout>
+            <MarketspaceLayout>
               <MyListings />
-            </RoleBasedMarketspaceLayout>
+            </MarketspaceLayout>
           </ProtectedRoute>
         }
       />
@@ -121,6 +169,8 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
+
+
 
       {/* ==================== WAREHOUSE MANAGEMENT ==================== */}
       <Route
@@ -312,6 +362,15 @@ const App: React.FC = () => {
         }
       />
 
+      <Route
+        path="/driver/vehicle"
+        element={
+          <ProtectedRoute allowedRoles={["Driver", "admin"]}>
+            <DriverVehicle />
+          </ProtectedRoute>
+        }
+      />
+
       {/* ==================== 404 FALLBACK ==================== */}
       <Route
         path="*"
@@ -321,4 +380,4 @@ const App: React.FC = () => {
   );
 };
 
-export default App;
+export default App

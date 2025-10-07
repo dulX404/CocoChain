@@ -12,6 +12,7 @@ import WarehouseDetails from "../models/warehouseDetails.js";
 import PDFDocument from "pdfkit";
 import path from "path";
 import fs from "fs";
+import type { AuthRequest } from "../middleware/authMiddleware.js";
 
 // ==============================
 // Report generation (Bill PDF)
@@ -122,7 +123,8 @@ async function getWarehouse() {
     return warehouse;
 }
 
-async function getDistanceKm(
+//get distance and duration between two locations using google maps api
+async function getDistanceAndDuration(
     origin: { lat: number; lng: number },
     destination: { lat: number; lng: number }
 ) {
@@ -131,25 +133,34 @@ async function getDistanceKm(
 
     const res = await fetch(url);
     const data = (await res.json()) as {
-        rows?: { elements?: { status: string; distance: { value: number } }[] }[];
+        rows?: { elements?: { status: string; distance: { value: number }; duration: { value: number } }[] }[];
     };
 
     const element = data.rows?.[0]?.elements?.[0];
-    if (!element || element.status !== "OK") throw new Error("Distance Matrix API returned invalid data");
+    if (!element || element.status !== "OK") {
+        throw new Error("Distance Matrix API returned invalid data");
+    }
 
-    return element.distance.value / 1000;
+    return {
+        distanceKm: element.distance.value / 1000, // meters → km
+        durationSec: element.duration.value,      // seconds
+    };
 }
+
+
+
 
 // ==============================
 // Pre-payment order creation
 // ==============================
-export const createPrePaymentOrder = async (req: Request, res: Response) => {
+export const createPrePaymentOrder = async (req: AuthRequest, res: Response) => {
     try {
         const { listingId, farmerId, quantity } = req.body;
-        const buyerId = res.locals.jwtData?.id;
+        const buyerId = req.user?._id?.toString();
 
-        if (!listingId || !farmerId || !quantity || !buyerId)
+        if (!listingId || !farmerId || !quantity || !buyerId) {
             return res.status(400).json({ message: "Missing required fields" });
+        }
 
         const order = await Order.create({
             buyerId,
@@ -160,7 +171,7 @@ export const createPrePaymentOrder = async (req: Request, res: Response) => {
             payment: "not-approved",
         });
 
-        return res.status(201).json(order);
+        return res.status(201).json({ order });
     } catch (err: unknown) {
         console.error("❌ Pre-payment order error:", err);
         const message = err instanceof Error ? err.message : "Failed to create order";
@@ -169,9 +180,9 @@ export const createPrePaymentOrder = async (req: Request, res: Response) => {
 };
 
 // ==============================
-// Approve payment (safe & type-checked)
+// Approve payment
 // ==============================
-export const approvePayment = async (req: Request, res: Response) => {
+export const approvePayment = async (req: AuthRequest, res: Response) => {
     try {
         const { orderId } = req.body;
         if (!orderId) return res.status(400).json({ message: "OrderId is required" });
@@ -185,39 +196,126 @@ export const approvePayment = async (req: Request, res: Response) => {
 
         const warehouse = await getWarehouse();
 
-        const distanceKm = await getDistanceKm(
-            { lat: warehouse.location.lat ?? 0, lng: warehouse.location.lng ?? 0 },
-            { lat: listing.location.lat ?? 0, lng: listing.location.lng ?? 0 }
+        // ✅ Get distance and duration
+        const { distanceKm, durationSec } = await getDistanceAndDuration(
+            { lat: listing.location.lat ?? 0, lng: listing.location.lng ?? 0 },
+            { lat: warehouse.location.lat ?? 0, lng: warehouse.location.lng ?? 0 }
         );
-        const fee = distanceKm * 300;
 
+        const fee = distanceKm * 300;
+        const eta = new Date(Date.now() + durationSec * 1000);
+
+        // ✅ Create Delivery record
         const delivery = await Delivery.create({
             orderId: (order._id as mongoose.Types.ObjectId).toString(),
             pickup: {
-                lat: warehouse.location.lat ?? 0,
-                lng: warehouse.location.lng ?? 0,
-                location: warehouse.location.name || warehouse.name,
-            },
-            dropoff: {
                 lat: listing.location.lat ?? 0,
                 lng: listing.location.lng ?? 0,
                 location: listing.farmLocation,
             },
+            dropoff: {
+                lat: warehouse.location.lat ?? 0,
+                lng: warehouse.location.lng ?? 0,
+                location: warehouse.location.name || warehouse.name,
+            },
             distance: distanceKm,
             fee,
+            eta,
             status: "pending",
         });
 
+        // ✅ Update order status
         order.payment = "approved";
         await order.save();
 
-        return res.status(200).json({ order, delivery });
+        // ✅ Reduce listing quantity
+        const newQuantity = listing.quantity - order.quantity;
+
+        if (newQuantity < 0) {
+            return res.status(400).json({ message: "Insufficient stock for this order" });
+        }
+
+        listing.quantity = newQuantity;
+        await listing.save();
+
+        return res.status(200).json({
+            message: "Payment approved successfully",
+            order,
+            delivery,
+            updatedListing: {
+                _id: listing._id,
+                title: listing.title,
+                remainingQuantity: listing.quantity,
+            },
+        });
     } catch (err: unknown) {
         console.error("❌ Payment approval error:", err);
         const message = err instanceof Error ? err.message : "Failed to approve payment";
         return res.status(500).json({ message });
     }
 };
+
+
+// getting all OrderSchema
+
+export const getOrderDetails = async (req: AuthRequest, res: Response) => {
+    try {
+        const buyerId = req.user?._id?.toString();
+        if (!buyerId) return res.status(400).json({ message: "User not authenticated" });
+
+        const orders = await Order.find({ buyerId })
+            .populate("listingId") // populate listing details
+            .populate("driver") // optional driver info
+            .sort({ createdAt: -1 });
+
+        const orderList = orders.map(order => {
+            // Cast listingId to populated IListing if it exists
+            const listing = order.listingId
+                ? (order.listingId as unknown as IListing & { _id: mongoose.Types.ObjectId })
+                : null;
+
+            // Cast driver to populated driver object if it exists
+            const driver = order.driver
+                ? (order.driver as unknown as { name: string; vehicleNumber: string; _id: mongoose.Types.ObjectId })
+                : null;
+
+            const orderId = order._id as unknown as mongoose.Types.ObjectId;
+
+            return {
+                orderId: order.toString(),
+                quantity: order.quantity,
+                status: order.status,
+                payment: order.payment,
+                createdAt: order.createdAt,
+                updatedAt: order.updatedAt,
+                listing: listing
+                    ? {
+                        listingId: listing._id.toString(),
+                        title: listing.title,
+                        price: listing.price,
+                        images: listing.images,
+                        farmLocation: listing.farmLocation,
+                    }
+                    : null,
+                driver: driver
+                    ? {
+                        driverId: driver._id.toString(),
+                        name: driver.name,
+                        vehicleNumber: driver.vehicleNumber,
+                    }
+                    : null,
+            };
+        });
+
+        return res.status(200).json({ orders: orderList });
+    } catch (err: unknown) {
+        console.error("❌ GetOrderDetails error:", err);
+        const message = err instanceof Error ? err.message : "Failed to fetch orders";
+        return res.status(500).json({ message });
+    }
+};
+
+
 
 // ==============================
 // Combined create + approve (no driver)

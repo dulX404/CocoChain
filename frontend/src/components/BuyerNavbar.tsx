@@ -19,13 +19,13 @@ interface NavItem {
 const navItems: NavItem[] = [
     {
         name: "Listings",
-        path: "/listings",
+        path: "/marketplace",
         icon: <MdListAlt size={22} />,
         description: "Browse Products"
     },
     {
         name: "Orders",
-        path: "/orders",
+        path: "/myorders",
         icon: <MdShoppingCart size={22} />,
         badge: 3,
         description: "Your Orders"
