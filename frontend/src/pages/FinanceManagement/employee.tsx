@@ -43,7 +43,7 @@ const EmployeeLatestPayroll = () => {
     }
     try {
       const res = await axios.get(
-        `http://localhost:5000/api/payroll/employee/latest/${staffId}`
+        `http://localhost:5001/api/payroll/employee/latest/${staffId}`
       );
       setPayroll(res.data);
       setError("");

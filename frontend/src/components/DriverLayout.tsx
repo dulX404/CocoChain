@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import DriverLocationTracker from './DriverLocationTracker';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Package,
@@ -83,6 +84,8 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
   const activeItem = getCurrentActiveItem();
 
   return (
+    <>
+    <DriverLocationTracker />
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
       <div className={`${isSidebarOpen ? 'w-80' : 'w-20'} transition-all duration-300 flex flex-col bg-gradient-to-b from-blue-600 to-blue-800 text-white shadow-2xl relative`}>
@@ -220,6 +223,7 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
         </main>
       </div>
     </div>
+  </>
   );
 };
 
