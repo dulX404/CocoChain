@@ -67,6 +67,10 @@ import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
 import DriverVehicle from "./pages/LogisticsManagement/DriverVehicle";
 import LiveTracking from "./pages/LogisticsManagement/LiveTracking";
+import ManagerUserProfile from "./pages/LogisticsManagement/ManagerUserProfile";
+import DriverUserProfile from "./pages/LogisticsManagement/DriverUserProfile";
+import DriverLocation from "./pages/LogisticsManagement/DriverLocation";
+import CompletedDeliveries from "./pages/LogisticsManagement/Analytics";
 
 import FarmerSettings from "./pages/MarketspaceManagement/Farmer/FarmerSettings";
 
@@ -254,7 +258,7 @@ const App: React.FC = () => {
       >
         <Route index element={<FinanceDashboard />} />
         <Route path="payrolls" element={<PayrollList />} />
-        <Route path="payrolls/add" element={<PayrollForm />} />
+  
         <Route path="payrolls/employee" element={<EmployeeLatestPayroll />} />
         <Route path="refunds" element={<UserRefund />} />
         <Route path="refunds/manage" element={<AdminRefund />} />
@@ -354,6 +358,23 @@ const App: React.FC = () => {
         }
       />
 
+      <Route
+        path="/logistics/profile"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <ManagerUserProfile  />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/logistics/reports"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <CompletedDeliveries  />
+          </ProtectedRoute>
+        }
+      />
+
 
       {/* ==================== DRIVER ROUTES ==================== */}
       <Route
@@ -389,6 +410,22 @@ const App: React.FC = () => {
         element={
           <ProtectedRoute allowedRoles={["Driver", "admin"]}>
             <DriverVehicle />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/driver/profile"
+        element={
+          <ProtectedRoute allowedRoles={["Driver", "admin"]}>
+            <DriverUserProfile />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/driver/location"
+        element={
+          <ProtectedRoute allowedRoles={["Driver", "admin"]}>
+            <DriverLocation />
           </ProtectedRoute>
         }
       />
