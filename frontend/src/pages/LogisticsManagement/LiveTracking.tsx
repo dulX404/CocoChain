@@ -2,7 +2,19 @@ import React, { useState, useEffect } from 'react';
 import { GoogleMap, LoadScript, Marker, Polyline, InfoWindow } from '@react-google-maps/api';
 import axios from 'axios';
 import OperationsManagerLayout from '../../components/OperationsManagerLayout';
-import { MapPin, Truck, Package, DollarSign, Navigation, Loader, AlertCircle } from 'lucide-react';
+import { 
+  MapPin, Truck, Package, DollarSign, Navigation, Loader, AlertCircle, 
+  X, User, Phone, Calendar, Tag
+} from 'lucide-react';
+
+interface Expense {
+  _id: string;
+  category: string;
+  amount: number;
+  date: string;
+  description?: string;
+  status: string;
+}
 
 interface ActiveDelivery {
   driver: {
@@ -17,9 +29,11 @@ interface ActiveDelivery {
     licenseNumber: string;
   };
   vehicle: {
+    _id: string;
     make: string;
     model: string;
     licensePlate: string;
+    capacityKg: number;
   };
   order: any;
   delivery: {
@@ -54,19 +68,23 @@ const mapContainerStyle = {
 };
 
 const defaultCenter = {
-  lat: 6.9271,
-  lng: 79.8612
+  lat: 7.8731,
+  lng: 80.7718
 };
 
 const LiveTracking: React.FC = () => {
   const [activeDeliveries, setActiveDeliveries] = useState<ActiveDelivery[]>([]);
   const [selectedDelivery, setSelectedDelivery] = useState<ActiveDelivery | null>(null);
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false);
+  const [modalDelivery, setModalDelivery] = useState<ActiveDelivery | null>(null);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [loadingExpenses, setLoadingExpenses] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mapCenter, setMapCenter] = useState(defaultCenter);
 
   useEffect(() => {
     fetchActiveDeliveries();
-    const interval = setInterval(fetchActiveDeliveries, 30000); // Refresh every 30 seconds
+    const interval = setInterval(fetchActiveDeliveries, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -74,14 +92,30 @@ const LiveTracking: React.FC = () => {
     try {
       const response = await api.get<ActiveDelivery[]>('/driver-location/active-deliveries');
       setActiveDeliveries(response.data);
-      if (response.data.length === 0) {
-        setLoading(false);
-      }
     } catch (err) {
       console.error('Error fetching deliveries:', err);
     } finally {
       setLoading(false);
     }
+  };
+
+  const fetchExpenses = async (orderId: string) => {
+    setLoadingExpenses(true);
+    try {
+      const response = await api.get(`/manager-expense/order/${orderId}`);
+      setExpenses(response.data.expenses || []);
+    } catch (err) {
+      console.error('Error fetching expenses:', err);
+      setExpenses([]);
+    } finally {
+      setLoadingExpenses(false);
+    }
+  };
+
+  const handleViewDetails = (delivery: ActiveDelivery) => {
+    setModalDelivery(delivery);
+    setDetailsModalOpen(true);
+    fetchExpenses(delivery.order._id);
   };
 
   const handleMarkerClick = (delivery: ActiveDelivery) => {
@@ -106,6 +140,17 @@ const LiveTracking: React.FC = () => {
     return R * c;
   };
 
+  const getCategoryColor = (category: string) => {
+    const colors: Record<string, string> = {
+      fuel: 'bg-orange-100 text-orange-700',
+      toll: 'bg-blue-100 text-blue-700',
+      maintenance: 'bg-purple-100 text-purple-700',
+      parking: 'bg-green-100 text-green-700',
+      other: 'bg-gray-100 text-gray-700'
+    };
+    return colors[category] || colors.other;
+  };
+
   if (loading) {
     return (
       <OperationsManagerLayout>
@@ -120,6 +165,7 @@ const LiveTracking: React.FC = () => {
   return (
     <OperationsManagerLayout>
       <div className="space-y-6">
+        {/* Header */}
         <div className="bg-white rounded-xl shadow-sm border p-6">
           <div className="flex items-center justify-between">
             <div>
@@ -144,13 +190,14 @@ const LiveTracking: React.FC = () => {
           </div>
         ) : (
           <div className="grid lg:grid-cols-3 gap-6">
+            {/* Map */}
             <div className="lg:col-span-2">
               <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
                 <LoadScript googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
                   <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     center={mapCenter}
-                    zoom={13}
+                    zoom={10}
                   >
                     {activeDeliveries.map((delivery) => {
                       if (!delivery.driver.currentLocation || !delivery.delivery) return null;
@@ -180,9 +227,7 @@ const LiveTracking: React.FC = () => {
                               lat: delivery.delivery.pickup.lat,
                               lng: delivery.delivery.pickup.lng
                             }}
-                            icon={{
-                              url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png'
-                            }}
+                            icon={{ url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png' }}
                           />
 
                           <Marker
@@ -190,9 +235,7 @@ const LiveTracking: React.FC = () => {
                               lat: delivery.delivery.dropoff.lat,
                               lng: delivery.delivery.dropoff.lng
                             }}
-                            icon={{
-                              url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
-                            }}
+                            icon={{ url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png' }}
                           />
 
                           <Polyline
@@ -223,7 +266,7 @@ const LiveTracking: React.FC = () => {
                           <h3 className="font-bold text-gray-900">{selectedDelivery.driver.name}</h3>
                           <p className="text-sm text-gray-600">{selectedDelivery.vehicle.make} {selectedDelivery.vehicle.model}</p>
                           <p className="text-xs text-gray-500 mt-1">
-                            {selectedDelivery.driver.currentLocation && 
+                            {selectedDelivery.driver.currentLocation && selectedDelivery.delivery &&
                               `${calculateDistance(
                                 selectedDelivery.driver.currentLocation.lat,
                                 selectedDelivery.driver.currentLocation.lng,
@@ -240,12 +283,12 @@ const LiveTracking: React.FC = () => {
               </div>
             </div>
 
+            {/* Active Deliveries List */}
             <div className="space-y-4">
               <h2 className="text-lg font-bold">Active Deliveries</h2>
               {activeDeliveries.filter(d => d.delivery).map((delivery) => (
                 <div
                   key={delivery.driver.id}
-                  onClick={() => handleMarkerClick(delivery)}
                   className={`bg-white rounded-lg shadow-sm border-2 p-4 cursor-pointer transition-all ${
                     selectedDelivery?.driver.id === delivery.driver.id
                       ? 'border-green-500 bg-green-50'
@@ -262,7 +305,7 @@ const LiveTracking: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="space-y-2 text-sm">
+                  <div className="space-y-2 text-sm mb-3">
                     <div className="flex items-center gap-2 text-gray-600">
                       <Package className="h-4 w-4" />
                       <span className="truncate">{delivery.delivery.dropoff.location}</span>
@@ -285,18 +328,168 @@ const LiveTracking: React.FC = () => {
                       </div>
                     )}
                   </div>
+
+                  <button
+                    onClick={() => handleViewDetails(delivery)}
+                    className="w-full py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
+                  >
+                    View Details
+                  </button>
                 </div>
               ))}
             </div>
           </div>
         )}
 
+        {/* Details Modal */}
+        {detailsModalOpen && modalDelivery && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+            <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-auto">
+              {/* Modal Header */}
+              <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white p-6 flex items-center justify-between">
+                <div>
+                  <h2 className="text-2xl font-bold">Delivery Details</h2>
+                  <p className="text-green-100">{modalDelivery.driver.name}</p>
+                </div>
+                <button
+                  onClick={() => setDetailsModalOpen(false)}
+                  className="p-2 hover:bg-white/20 rounded-lg transition-colors"
+                >
+                  <X className="h-6 w-6" />
+                </button>
+              </div>
+
+              <div className="p-6 space-y-6">
+                {/* Driver Info */}
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+                    <User className="h-5 w-5 text-green-600" />
+                    Driver Information
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-gray-600">Name</p>
+                      <p className="font-semibold">{modalDelivery.driver.name}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">Phone</p>
+                      <p className="font-semibold flex items-center gap-1">
+                        <Phone className="h-4 w-4" />
+                        {modalDelivery.driver.phone}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">License</p>
+                      <p className="font-semibold">{modalDelivery.driver.licenseNumber}</p>
+                    </div>
+                    {modalDelivery.driver.currentLocation && (
+                      <div>
+                        <p className="text-gray-600">Last Location Update</p>
+                        <p className="font-semibold">{new Date(modalDelivery.driver.currentLocation.lastUpdated).toLocaleTimeString()}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Vehicle Info */}
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+                    <Truck className="h-5 w-5 text-green-600" />
+                    Vehicle Information
+                  </h3>
+                  <div className="grid md:grid-cols-3 gap-4 text-sm">
+                    <div>
+                      <p className="text-gray-600">Vehicle</p>
+                      <p className="font-semibold">{modalDelivery.vehicle.make} {modalDelivery.vehicle.model}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">License Plate</p>
+                      <p className="font-mono font-semibold">{modalDelivery.vehicle.licensePlate}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">Capacity</p>
+                      <p className="font-semibold">{(modalDelivery.vehicle.capacityKg / 1000).toFixed(1)}T</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Order Info */}
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+                    <Package className="h-5 w-5 text-green-600" />
+                    Order Information
+                  </h3>
+                  <div className="grid md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <p className="text-gray-600">Product</p>
+                      <p className="font-semibold">{modalDelivery.order.listingId?.title || 'N/A'}</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">Quantity</p>
+                      <p className="font-semibold">{modalDelivery.order.quantity} units</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">Distance</p>
+                      <p className="font-semibold">{modalDelivery.delivery.distance.toFixed(1)} km</p>
+                    </div>
+                    <div>
+                      <p className="text-gray-600">Delivery Fee</p>
+                      <p className="font-semibold">Rs. {modalDelivery.delivery.fee.toLocaleString()}</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Expenses */}
+                <div className="bg-gray-50 rounded-xl p-4">
+                  <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
+                    <DollarSign className="h-5 w-5 text-green-600" />
+                    Delivery Expenses
+                  </h3>
+                  {loadingExpenses ? (
+                    <div className="text-center py-4">
+                      <Loader className="h-6 w-6 text-green-600 animate-spin mx-auto" />
+                    </div>
+                  ) : expenses.length === 0 ? (
+                    <p className="text-gray-600 text-center py-4">No expenses recorded yet</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {expenses.map((expense) => (
+                        <div key={expense._id} className="flex items-center justify-between p-3 bg-white rounded-lg">
+                          <div className="flex items-center gap-3">
+                            <span className={`px-2 py-1 rounded-full text-xs font-medium ${getCategoryColor(expense.category)}`}>
+                              {expense.category}
+                            </span>
+                            <div>
+                              <p className="font-medium text-sm">{expense.description || 'No description'}</p>
+                              <p className="text-xs text-gray-500">{new Date(expense.date).toLocaleDateString()}</p>
+                            </div>
+                          </div>
+                          <p className="font-bold">Rs. {expense.amount.toLocaleString()}</p>
+                        </div>
+                      ))}
+                      <div className="border-t pt-3 mt-3">
+                        <div className="flex justify-between items-center">
+                          <p className="font-bold">Total Expenses</p>
+                          <p className="text-xl font-bold text-green-600">
+                            Rs. {expenses.reduce((sum, e) => sum + e.amount, 0).toLocaleString()}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Info Banner */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <div className="flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
             <div className="text-sm text-blue-800">
               <p className="font-medium mb-1">Live Tracking Active</p>
-              <p>Driver locations update every 60 seconds. Click on a delivery card or map marker to view details.</p>
+              <p>Driver locations update every 60 seconds. Click "View Details" to see expenses and full delivery information.</p>
             </div>
           </div>
         </div>

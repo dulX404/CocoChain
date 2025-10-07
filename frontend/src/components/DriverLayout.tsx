@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import DriverLocationTracker from './DriverLocationTracker';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
+  Home,
   Package,
-  CreditCard,
   Truck,
+  CreditCard,
   MapPin,
-  BarChart3,
   User,
   LogOut,
   Menu,
@@ -25,24 +25,30 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+interface UserProfile {
+  name: string;
+  role: string;
+}
+
 const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile>({ name: 'Driver', role: 'Driver' });
 
   const navigationItems: NavigationItem[] = [
+    { 
+      name: 'Dashboard', 
+      icon: Home, 
+      href: '/driver',
+      description: 'Overview & quick actions'
+    },
     { 
       name: 'My Deliveries', 
       icon: Package, 
       href: '/driver/deliveries',
       description: 'View & manage assigned orders'
-    },
-    { 
-      name: 'Expenses', 
-      icon: CreditCard, 
-      href: '/driver/expenses',
-      description: 'Track delivery expenses'
     },
     { 
       name: 'My Vehicle', 
@@ -51,16 +57,16 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
       description: 'View vehicle details'
     },
     { 
+      name: 'Expenses', 
+      icon: CreditCard, 
+      href: '/driver/expenses',
+      description: 'Track delivery expenses'
+    },
+    { 
       name: 'Location Sharing', 
       icon: MapPin, 
       href: '/driver/location',
       description: 'Share real-time location'
-    },
-    { 
-      name: 'Performance', 
-      icon: BarChart3, 
-      href: '/driver/performance',
-      description: 'View your statistics'
     },
     { 
       name: 'Profile', 
@@ -69,6 +75,36 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
       description: 'Manage your account'
     },
   ];
+
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  const fetchUserProfile = async () => {
+    try {
+      const user = localStorage.getItem("user");
+      if (!user) return;
+      
+      const token = JSON.parse(user).token;
+      const response = await fetch('http://localhost:5001/api/user/my-profile', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setUserProfile({
+            name: data.data.name || 'Driver',
+            role: 'Driver'
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    }
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("user");
@@ -81,6 +117,15 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
     return activeItem?.name || 'Dashboard';
   };
 
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
+  };
+
   const activeItem = getCurrentActiveItem();
 
   return (
@@ -88,10 +133,10 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
     <DriverLocationTracker />
     <div className="flex h-screen bg-gray-50">
       {/* Sidebar */}
-      <div className={`${isSidebarOpen ? 'w-80' : 'w-20'} transition-all duration-300 flex flex-col bg-gradient-to-b from-blue-600 to-blue-800 text-white shadow-2xl relative`}>
+      <div className={`${isSidebarOpen ? 'w-80' : 'w-20'} transition-all duration-300 flex flex-col bg-gradient-to-b from-green-600 to-green-800 text-white shadow-2xl relative`}>
         
         {/* Logo Section */}
-        <div className="flex h-20 items-center justify-between px-6 border-b border-blue-500/30">
+        <div className="flex h-20 items-center justify-between px-6 border-b border-green-500/30">
           <div className="flex items-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/90 backdrop-blur-sm p-1.5 shadow-lg">
               <img 
@@ -103,7 +148,7 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
             {isSidebarOpen && (
               <div className="ml-3">
                 <h1 className="text-xl font-bold text-white">CoCoChain</h1>
-                <p className="text-xs text-blue-200">Driver Portal</p>
+                <p className="text-xs text-green-200">Driver Portal</p>
               </div>
             )}
           </div>
@@ -127,14 +172,14 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
                         group flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-base font-medium transition-all duration-200 relative overflow-hidden
                         ${isActive
                           ? 'bg-white/20 text-white shadow-lg backdrop-blur-sm transform scale-105'
-                          : 'text-blue-100 hover:bg-white/10 hover:text-white hover:scale-110 hover:shadow-md'}
+                          : 'text-green-100 hover:bg-white/10 hover:text-white hover:scale-110 hover:shadow-md'}
                       `}
                     >
                       <div className="flex items-center flex-1 min-w-0">
                         <Icon
                           className={`
                             ${isSidebarOpen ? 'mr-3' : 'mx-auto'} h-6 w-6 transition-all duration-200 flex-shrink-0
-                            ${isActive ? 'text-white' : 'text-blue-200'}
+                            ${isActive ? 'text-white' : 'text-green-200'}
                             ${isHovered ? 'scale-110' : ''}
                           `}
                         />
@@ -142,7 +187,7 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
                           <div className="flex-1 min-w-0">
                             <span className="block truncate">{item.name}</span>
                             {isHovered && (
-                              <span className="block text-xs text-blue-200 mt-0.5 truncate">
+                              <span className="block text-xs text-green-200 mt-0.5 truncate">
                                 {item.description}
                               </span>
                             )}
@@ -166,7 +211,7 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
         </nav>
 
         {/* Logout Section */}
-        <div className="border-t border-blue-500/30 p-4">
+        <div className="border-t border-green-500/30 p-4">
           <button 
             onClick={handleLogout}
             className="group flex w-full items-center justify-center rounded-xl px-4 py-4 text-base font-semibold bg-red-500 hover:bg-red-600 text-white transition-all duration-200 shadow-lg hover:shadow-xl hover:scale-105 active:scale-95"
@@ -203,12 +248,12 @@ const DriverLayout: React.FC<LayoutProps> = ({ children }) => {
             {/* Right side */}
             <div className="flex items-center space-x-4">
               <Link to="/driver/profile" className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 cursor-pointer transition-all duration-200 hover:scale-105">
-                <div className="h-10 w-10 rounded-full bg-gradient-to-r from-blue-400 to-blue-600 flex items-center justify-center text-white font-semibold text-sm shadow-md">
-                  DR
+                <div className="h-10 w-10 rounded-full bg-gradient-to-r from-green-400 to-green-600 flex items-center justify-center text-white font-semibold text-sm shadow-md">
+                  {getInitials(userProfile.name)}
                 </div>
                 <div className="hidden md:block">
-                  <p className="text-sm font-medium text-gray-700">Driver</p>
-                  <p className="text-xs text-gray-500">Active</p>
+                  <p className="text-sm font-medium text-gray-700">{userProfile.name}</p>
+                  <p className="text-xs text-gray-500">{userProfile.role}</p>
                 </div>
               </Link>
             </div>
