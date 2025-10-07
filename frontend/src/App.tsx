@@ -258,7 +258,7 @@ const App: React.FC = () => {
       >
         <Route index element={<FinanceDashboard />} />
         <Route path="payrolls" element={<PayrollList />} />
-  
+        <Route path="payrolls/add" element={<PayrollForm />} />
         <Route path="payrolls/employee" element={<EmployeeLatestPayroll />} />
         <Route path="refunds" element={<UserRefund />} />
         <Route path="refunds/manage" element={<AdminRefund />} />
