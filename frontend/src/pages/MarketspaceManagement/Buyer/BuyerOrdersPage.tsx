@@ -37,6 +37,13 @@ const formatDate = (dateString: string) => {
     });
 };
 
+// Extract just the MongoDB ObjectId from the orderId string
+const extractOrderId = (orderIdStr: string): string => {
+    // Match pattern: new ObjectId('ACTUAL_ID')
+    const match = orderIdStr.match(/ObjectId\(['"]([a-f0-9]+)['"]\)/i);
+    return match ? match[1] : orderIdStr;
+};
+
 const RefundModal: React.FC<{
     order: Order;
     onClose: () => void;
@@ -49,13 +56,6 @@ const RefundModal: React.FC<{
         description: "",
         files: "",
     });
-
-    // Extract just the MongoDB ObjectId from the orderId string
-    const extractOrderId = (orderIdStr: string): string => {
-        // Match pattern: new ObjectId('ACTUAL_ID')
-        const match = orderIdStr.match(/ObjectId\(['"]([a-f0-9]+)['"]\)/i);
-        return match ? match[1] : orderIdStr;
-    };
 
     const cleanOrderId = extractOrderId(order.orderId);
 
@@ -390,7 +390,7 @@ const BuyerOrdersPage: React.FC = () => {
                                 {order.payment.replace("-", " ")}
                             </span>
                             <button
-                                onClick={() => handleDownloadBill(order.orderId, order.listing?.title)}
+                                onClick={() => handleDownloadBill(extractOrderId(order.orderId), order.listing?.title)}
                                 className="mt-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition"
                             >
                                 Download Bill

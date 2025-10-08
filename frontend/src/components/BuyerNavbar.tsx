@@ -27,7 +27,6 @@ const navItems: NavItem[] = [
         name: "Orders",
         path: "/myorders",
         icon: <MdShoppingCart size={22} />,
-        badge: 3,
         description: "Your Orders"
     },
     {
