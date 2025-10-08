@@ -1,12 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
+  Home,
   ClipboardList,
   Truck,
+  Users,
   Radio,
   BarChart3,
-  Users,
-  MessageSquare,
   User,
   LogOut,
   Menu,
@@ -17,7 +17,6 @@ import {
 interface NavigationItem {
   name: string;
   icon: React.ComponentType<any>;
-  badge?: string | number;
   href: string;
   description: string;
 }
@@ -26,13 +25,25 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+interface UserProfile {
+  name: string;
+  role: string;
+}
+
 const OperationsManagerLayout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [hoveredItem, setHoveredItem] = useState<string | null>(null);
+  const [userProfile, setUserProfile] = useState<UserProfile>({ name: 'Operations Manager', role: 'Operations Manager' });
 
   const navigationItems: NavigationItem[] = [
+    { 
+      name: 'Dashboard', 
+      icon: Home, 
+      href: '/logistics',
+      description: 'Overview & quick actions'
+    },
     { 
       name: 'Order Assignment', 
       icon: ClipboardList, 
@@ -44,6 +55,12 @@ const OperationsManagerLayout: React.FC<LayoutProps> = ({ children }) => {
       icon: Truck, 
       href: '/logistics/vehicle',
       description: 'Manage vehicles & maintenance'
+    },
+    { 
+      name: 'Driver Management', 
+      icon: Users, 
+      href: '/logistics/driverManagement',
+      description: 'Manage driver profiles'
     },
     { 
       name: 'Live Tracking', 
@@ -58,18 +75,6 @@ const OperationsManagerLayout: React.FC<LayoutProps> = ({ children }) => {
       description: 'View reports & insights'
     },
     { 
-      name: 'Driver Management', 
-      icon: Users, 
-      href: '/logistics/driverManagement',
-      description: 'Manage driver profiles'
-    },
-    { 
-      name: 'Communications', 
-      icon: MessageSquare, 
-      href: '/logistics/driverCommunication',
-      description: 'Chat with drivers'
-    },
-    { 
       name: 'Profile', 
       icon: User, 
       href: '/logistics/profile',
@@ -77,16 +82,54 @@ const OperationsManagerLayout: React.FC<LayoutProps> = ({ children }) => {
     },
   ];
 
-  const handleLogout = () => {
-    localStorage.removeItem("user"); // clear user session
-    navigate("/"); // redirect to root
+  useEffect(() => {
+    fetchUserProfile();
+  }, []);
+
+  const fetchUserProfile = async () => {
+    try {
+      const user = localStorage.getItem("user");
+      if (!user) return;
+      
+      const token = JSON.parse(user).token;
+      const response = await fetch('http://localhost:5001/api/user/my-profile', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success) {
+          setUserProfile({
+            name: data.data.name || 'Operations Manager',
+            role: 'Operations Manager'
+          });
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching profile:', error);
+    }
   };
 
-  // Get current active item based on current route
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    navigate("/");
+  };
+
   const getCurrentActiveItem = () => {
     const currentPath = location.pathname;
     const activeItem = navigationItems.find(item => item.href === currentPath);
     return activeItem?.name || 'Dashboard';
+  };
+
+  const getInitials = (name: string) => {
+    return name
+      .split(' ')
+      .map(n => n[0])
+      .join('')
+      .toUpperCase()
+      .slice(0, 2);
   };
 
   const activeItem = getCurrentActiveItem();
@@ -209,14 +252,13 @@ const OperationsManagerLayout: React.FC<LayoutProps> = ({ children }) => {
 
             {/* Right side */}
             <div className="flex items-center space-x-4">
-              {/* Profile Link */}
               <Link to="/logistics/profile" className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 cursor-pointer transition-all duration-200 hover:scale-105">
                 <div className="h-10 w-10 rounded-full bg-gradient-to-r from-green-400 to-green-600 flex items-center justify-center text-white font-semibold text-sm shadow-md">
-                  OM
+                  {getInitials(userProfile.name)}
                 </div>
                 <div className="hidden md:block">
-                  <p className="text-sm font-medium text-gray-700">Operations Manager</p>
-                  <p className="text-xs text-gray-500">Admin Access</p>
+                  <p className="text-sm font-medium text-gray-700">{userProfile.name}</p>
+                  <p className="text-xs text-gray-500">{userProfile.role}</p>
                 </div>
               </Link>
             </div>
