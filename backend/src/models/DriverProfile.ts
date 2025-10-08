@@ -17,6 +17,11 @@ export interface IDriverProfile extends Document {
     province: string;
     postalCode: string;
   };
+  currentLocation?: {
+    lat: number;
+    lng: number;
+    lastUpdated: Date;
+  };
   status: 'active' | 'inactive' | 'suspended' | 'on_leave';
   availability: 'available' | 'on_duty' | 'unavailable';
   currentVehicleId?: Schema.Types.ObjectId;
@@ -114,6 +119,11 @@ const driverProfileSchema = new Schema<IDriverProfile>(
       default: 0,
       min: 0,
       max: 100
+    },
+    currentLocation: {
+      lat: { type: Number },
+      lng: { type: Number },
+      lastUpdated: { type: Date }
     },
     totalDistanceDriven: {
       type: Number,

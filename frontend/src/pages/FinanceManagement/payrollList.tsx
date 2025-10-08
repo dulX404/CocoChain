@@ -26,7 +26,7 @@ const PayrollList = () => {
   const [selectedMonth, setSelectedMonth] = useState<string>("");
 
   const fetchPayrolls = async () => {
-    const res = await fetch("http://localhost:5000/api/payroll");
+    const res = await fetch("http://localhost:5001/api/payroll");
     const data = await res.json();
     setPayrolls(data);
   };
@@ -37,7 +37,7 @@ const PayrollList = () => {
 
   const handleDelete = async (id: string) => {
     if (!window.confirm("Are you sure?")) return;
-    await fetch(`http://localhost:5000/api/payroll/${id}`, {
+    await fetch(`http://localhost:5001/api/payroll/${id}`, {
       method: 'DELETE'
     });
     fetchPayrolls();
@@ -93,7 +93,7 @@ const PayrollList = () => {
         (editData.bonus || 0) - (editData.penalties || 0);
       const netSalary = grossSalary - grossSalary * (editData.taxRate || 0);
 
-      await fetch(`http://localhost:5000/api/payroll/${id}`, {
+      await fetch(`http://localhost:5001/api/payroll/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json'

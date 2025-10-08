@@ -16,7 +16,7 @@ const AdminRefund: React.FC = () => {
 
   const fetchRefunds = async () => {
     try {
-      const res = await axios.get<Refund[]>("http://localhost:5000/admin/refunds");
+      const res = await axios.get<Refund[]>("http://localhost:5001/admin/refunds");
       setRefunds(res.data);
 
       const initialFields: Record<string, { status: string; orderId: string; description: string; rejectReason?: string }> = {};
@@ -60,7 +60,7 @@ const AdminRefund: React.FC = () => {
     try {
       setLoadingId(id);
       const res = await axios.patch<UpdateRefundResponse>(
-        `http://localhost:5000/admin/refunds/${id}`,
+        `http://localhost:5001/admin/refunds/${id}`,
         fields
       );
       setRefunds((prev) => prev.map((r) => (r._id === id ? { ...r, ...res.data.refund } : r)));
@@ -77,7 +77,7 @@ const AdminRefund: React.FC = () => {
     if (!window.confirm("Are you sure?")) return;
     try {
       setLoadingId(id);
-      await axios.delete(`http://localhost:5000/admin/refunds/${id}`);
+      await axios.delete(`http://localhost:5001/admin/refunds/${id}`);
       setRefunds((prev) => prev.filter((r) => r._id !== id));
     } catch (err) {
       console.error(err);

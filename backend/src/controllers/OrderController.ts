@@ -316,6 +316,102 @@ export const getOrderDetails = async (req: AuthRequest, res: Response) => {
 };
 
 
+// ==============================
+// Get all orders for a farmer
+// ==============================
+export const getFarmerOrders = async (req: AuthRequest, res: Response) => {
+    try {
+        const farmerId = req.user?._id;
+        if (!farmerId) {
+            return res.status(400).json({ message: "User not authenticated" });
+        }
+
+        // ✅ Fetch orders safely
+        const orders = await Order.find({ farmerId: farmerId.toString() })
+            .populate("listingId")
+            .populate("buyerId")
+            .populate("driver")
+            .sort({ createdAt: -1 });
+
+        if (!orders || orders.length === 0) {
+            return res.status(200).json({ orders: [] });
+        }
+
+        // ✅ Defensive mapping with checks
+        const orderList = orders
+            .filter(order => order && order._id) // Skip undefined or malformed orders
+            .map(order => {
+                // Defensive conversions
+                const orderId = order._id?.toString() ?? "";
+                const quantity = order.quantity ?? 0;
+                const status = order.status ?? "Unknown";
+                const payment = order.payment ?? "Pending";
+                const createdAt = order.createdAt ?? new Date();
+                const updatedAt = order.updatedAt ?? new Date();
+
+                // Listing info (safe)
+                const listing =
+                    order.listingId && typeof order.listingId === "object"
+                        ? (order.listingId as unknown as IListing & { _id: mongoose.Types.ObjectId })
+                        : null;
+
+                // Buyer info (safe)
+                const buyer =
+                    order.buyerId && typeof order.buyerId === "object"
+                        ? (order.buyerId as unknown as { _id: mongoose.Types.ObjectId; name?: string; email?: string })
+                        : null;
+
+                // Driver info (safe)
+                const driver =
+                    order.driver && typeof order.driver === "object"
+                        ? (order.driver as unknown as { _id: mongoose.Types.ObjectId; name?: string; vehicleNumber?: string })
+                        : null;
+
+                return {
+                    orderId,
+                    quantity,
+                    status,
+                    payment,
+                    createdAt,
+                    updatedAt,
+                    listing: listing
+                        ? {
+                            listingId: listing._id?.toString() ?? "",
+                            title: listing.title ?? "Unknown",
+                            price: listing.price ?? 0,
+                            images: listing.images ?? {},
+                            farmLocation: listing.farmLocation ?? "Not specified",
+                        }
+                        : null,
+                    buyer: buyer
+                        ? {
+                            buyerId: buyer._id?.toString() ?? "",
+                            name: buyer.name ?? "Unknown",
+                            email: buyer.email ?? "Not available",
+                        }
+                        : null,
+                    driver: driver
+                        ? {
+                            driverId: driver._id?.toString() ?? "",
+                            name: driver.name ?? "Unknown",
+                            vehicleNumber: driver.vehicleNumber ?? "N/A",
+                        }
+                        : null,
+                };
+            });
+
+        return res.status(200).json({ orders: orderList });
+    } catch (err: unknown) {
+        console.error("❌ getFarmerOrders error:", err);
+        const message = err instanceof Error ? err.message : "Failed to fetch farmer orders";
+        return res.status(500).json({ message });
+    }
+};
+
+
+
+
+
 
 // ==============================
 // Combined create + approve (no driver)

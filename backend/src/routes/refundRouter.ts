@@ -1,15 +1,15 @@
 // refundRoute.ts
 import express from "express";
 import { submitRefund } from "../controllers/refundController.js";
-import { mockAuth } from "../middleware/MockAuth.js";
+import { protect } from "../middleware/authMiddleware.js"; // ✅ use real auth middleware
 import { uploadPaymentSlips } from "../utils/cloudinary.js";
 
 const router = express.Router();
 
-// Only buyers can submit refunds
+// ✅ Only authenticated buyers can submit refunds
 router.post(
   "/submit",
-  mockAuth, // <<< important!
+  protect, // <-- replaces mockAuth
   uploadPaymentSlips.array("evidences", 10),
   submitRefund
 );

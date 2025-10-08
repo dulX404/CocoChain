@@ -125,7 +125,8 @@ export async function listStaff(req: Request, res: Response) {
 // GET /api/staff/:id
 export async function getStaffById(req: Request, res: Response) {
   try {
-    const staff = await StaffModel.findById(req.params.id).lean();
+    const staff = await StaffModel.findOne({ staffId: req.params.id }).lean();
+
     if (!staff) return res.status(404).json({ error: "Staff not found" });
     res.json(staff);
   } catch (err) {

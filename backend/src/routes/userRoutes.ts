@@ -18,7 +18,11 @@ import {
   getEmployees,
   addEmployee,
   editEmployee,
-  deleteEmployee
+  deleteEmployee,
+  getMyProfile,
+  updateMyProfile,
+  updateMyEmail,
+  changeMyPassword
 } from "../controllers/userController.js";
 
 const router = express.Router();
@@ -49,6 +53,9 @@ router.post("/verify-email", verifyEmailWithOTP);
 router.post("/resend-verification", resendVerificationOTP);
 //console.log("POST /resend-verification registered");
 
+
+//employee management 
+
 router.get("/employees", protect, admin, getEmployees);
 //console.log("get /employees registered");
 
@@ -59,6 +66,12 @@ router.put("/employees/:id", protect, admin, editEmployee);
 
 router.delete("/employees/:id", protect, admin, deleteEmployee);
 
+//profile management
+
+router.get("/profile", protect, getMyProfile);
+router.put("/profile", protect, updateMyProfile);
+router.put("/update-email", protect, updateMyEmail);
+router.put("/change-password", protect, changeMyPassword);
 
 
 export default router;

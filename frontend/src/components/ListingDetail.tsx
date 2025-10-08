@@ -1,4 +1,3 @@
-// ListingDetail.tsx
 import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
@@ -11,7 +10,7 @@ import {
 import "swiper/swiper-bundle.css";
 import { createPrePaymentOrder, approvePayment, generateOrderBill } from "../api/orderApi";
 import { getListingById } from "../api/listingApi";
-
+import axios from "axios";
 
 const ListingDetail: React.FC = () => {
     const location = useLocation();
@@ -38,9 +37,6 @@ const ListingDetail: React.FC = () => {
     }>({});
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-
-
-
     // Fetch listing if not passed in state
     useEffect(() => {
         if (!listing && location.state?.listingId) {
@@ -49,7 +45,6 @@ const ListingDetail: React.FC = () => {
             });
         }
     }, [listing, location.state]);
-
 
     // Step 1: Validate and show confirmation modal
     const placeOrder = () => {
@@ -65,16 +60,13 @@ const ListingDetail: React.FC = () => {
             return;
         }
 
-        // ✅ Only show confirmation popup — do not create order yet
         setShowConfirm(true);
         setOrderConfirmed(false);
         setValidationError(null);
         setFieldErrors({});
     };
 
-
-    // Step 2: Actually create the pre-payment order after user confirms
-    // Step 2: Actually create the pre-payment order after user confirms
+    // Step 2: Create order and process payment
     const confirmOrder = async () => {
         if (!listing) return;
 
@@ -93,50 +85,86 @@ const ListingDetail: React.FC = () => {
             const errors: typeof fieldErrors = {};
             let hasError = false;
 
-            if (!cardNumber.trim()) {
+            const cleanCardNumber = cardNumber.replace(/\s/g, "");
+            if (!cleanCardNumber || cleanCardNumber.length < 16) {
                 errors.cardNumber = true;
                 hasError = true;
             }
-            if (!expiry.trim()) {
+            if (!expiry.trim() || expiry.length < 5) {
                 errors.expiry = true;
                 hasError = true;
             }
-            if (!cvc.trim()) {
+            if (!cvc.trim() || cvc.length < 3) {
                 errors.cvc = true;
                 hasError = true;
             }
 
             if (hasError) {
                 setFieldErrors(errors);
-                setValidationError("Please fill in all card details before confirming the order.");
+                setValidationError("Please fill in all card details correctly before confirming the order.");
                 return;
             }
         }
 
         setIsProcessing(true);
         try {
+            // Step 1: Create pre-payment order
             const { data } = await createPrePaymentOrder({
                 listingId: listing._id,
                 farmerId: listing.UserID,
                 quantity: orderQuantity,
                 paymentMethod,
-                // Optionally send card info if needed
                 cardInfo:
                     paymentMethod === "card"
                         ? { cardNumber, expiry, cvc }
                         : undefined,
             });
 
-            setCreatedOrderId(data.order._id);
+            const orderId = data.order._id;
+            setCreatedOrderId(orderId);
+
+            // Step 2: Process payment based on method
+            const totalCost = orderQuantity * listing.price;
+
+            if (paymentMethod === "card") {
+                // Call Stripe payment intent API
+                await axios.post(
+                    "http://localhost:5001/api/payments/create-payment-intent",
+                    {
+                        amount: totalCost,
+                        orderId
+                    }
+                );
+            } else if (paymentMethod === "slip") {
+                // Upload slip to backend
+                const formData = new FormData();
+                formData.append("slip", slipFile!);
+                formData.append("amount", totalCost.toString());
+                formData.append("orderId", orderId);
+
+                await axios.post(
+                    "http://localhost:5001/api/payments/upload-slip",
+                    formData,
+                    { headers: { "Content-Type": "multipart/form-data" } }
+                );
+            }
+
+            // Step 3: Approve payment
+            await approvePayment({ orderId });
+
             setOrderConfirmed(true);
+            setValidationError(null);
         } catch (err: any) {
-            alert("Failed to place order: " + err.message);
+            console.error("Order confirmation error:", err);
+            setValidationError(
+                err.response?.data?.message ||
+                err.message ||
+                "Failed to place order. Please try again."
+            );
         } finally {
             setIsProcessing(false);
         }
     };
-
-
 
     const downloadPDF = async () => {
         if (!createdOrderId) return;
@@ -154,6 +182,13 @@ const ListingDetail: React.FC = () => {
             console.error(err);
             alert("Failed to download PDF");
         }
+    };
+
+    const formatCardNumber = (value: string) => {
+        const cleaned = value.replace(/\s/g, "");
+        if (!/^\d*$/.test(cleaned) || cleaned.length > 16) return cardNumber;
+        const groups = cleaned.match(/.{1,4}/g);
+        return groups ? groups.join(" ") : cleaned;
     };
 
     if (!listing) {
@@ -404,7 +439,7 @@ const ListingDetail: React.FC = () => {
             {/* Order Confirmation Modal */}
             {showConfirm && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 overflow-y-auto">
-                    <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl animate-in fade-in zoom-in duration-300 my-8 max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white rounded-3xl max-w-2xl w-full shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
                         {/* Modal Header */}
                         <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white p-6 rounded-t-3xl">
                             <h3 className="text-2xl font-bold text-center">Order Confirmation</h3>
@@ -449,7 +484,7 @@ const ListingDetail: React.FC = () => {
                                         <AlertCircle className="w-5 h-5 text-white" />
                                     </div>
                                     <div>
-                                        <p className="font-bold text-red-800">Validation Error</p>
+                                        <p className="font-bold text-red-800">Error</p>
                                         <p className="text-sm text-red-600">{validationError}</p>
                                     </div>
                                 </div>
@@ -501,9 +536,8 @@ const ListingDetail: React.FC = () => {
                                                     type="text"
                                                     value={cardNumber}
                                                     onChange={(e) => {
-                                                        const value = e.target.value.replace(/\s/g, "");
-                                                        if (/^\d*$/.test(value) && value.length <= 16)
-                                                            setCardNumber(value.replace(/(.{4})/g, "$1 ").trim());
+                                                        const formatted = formatCardNumber(e.target.value);
+                                                        setCardNumber(formatted);
                                                         if (fieldErrors.cardNumber) {
                                                             setFieldErrors({ ...fieldErrors, cardNumber: false });
                                                         }
@@ -568,10 +602,12 @@ const ListingDetail: React.FC = () => {
                                                 Upload Bank Slip
                                             </label>
 
-                                            <div className={`flex flex-col items-center justify-center w-full border-2 border-dashed rounded-xl transition-all p-6 text-center cursor-pointer ${fieldErrors.slipFile
-                                                ? "border-red-500 bg-red-50"
-                                                : "border-green-300 bg-green-50 hover:bg-green-100"
-                                                }`}>
+                                            <div
+                                                className={`flex flex-col items-center justify-center w-full border-2 border-dashed rounded-xl transition-all p-6 text-center cursor-pointer ${fieldErrors.slipFile
+                                                    ? "border-red-500 bg-red-50"
+                                                    : "border-green-300 bg-green-50 hover:bg-green-100"
+                                                    }`}
+                                            >
                                                 <input
                                                     id="slipUpload"
                                                     type="file"
@@ -588,25 +624,27 @@ const ListingDetail: React.FC = () => {
                                                     htmlFor="slipUpload"
                                                     className="cursor-pointer flex flex-col items-center space-y-2"
                                                 >
-                                                    <div className={`rounded-full p-3 ${fieldErrors.slipFile
-                                                        ? "bg-red-200 text-red-700"
-                                                        : "bg-green-200 text-green-700"
-                                                        }`}>
+                                                    <div
+                                                        className={`rounded-full p-3 ${fieldErrors.slipFile
+                                                            ? "bg-red-200 text-red-700"
+                                                            : "bg-green-200 text-green-700"
+                                                            }`}
+                                                    >
                                                         <Download className="w-6 h-6" />
                                                     </div>
-                                                    <span className={`text-sm font-semibold ${fieldErrors.slipFile ? "text-red-800" : "text-green-800"
-                                                        }`}>
+                                                    <span
+                                                        className={`text-sm font-semibold ${fieldErrors.slipFile ? "text-red-800" : "text-green-800"
+                                                            }`}
+                                                    >
                                                         {slipFile ? slipFile.name : "Click to upload or drag your file here"}
                                                     </span>
                                                     <p className="text-xs text-gray-500">Accepted formats: JPG, PNG, PDF</p>
                                                 </label>
                                             </div>
                                         </div>
-
                                     )}
                                 </div>
                             )}
-
 
                             {/* Action Buttons */}
                             <div className="flex flex-col gap-3 pt-2">

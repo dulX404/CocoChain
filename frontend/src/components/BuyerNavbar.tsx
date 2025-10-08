@@ -3,8 +3,8 @@ import { NavLink } from "react-router-dom";
 import {
     MdListAlt,
     MdShoppingCart,
-    MdMessage,
-    MdSettings,
+    MdInfo,
+    MdContactMail,
     MdLogout,
 } from "react-icons/md";
 
@@ -31,17 +31,16 @@ const navItems: NavItem[] = [
         description: "Your Orders"
     },
     {
-        name: "Messages",
-        path: "/messages",
-        icon: <MdMessage size={22} />,
-        badge: 5,
-        description: "Conversations"
+        name: "About Us",
+        path: "/about",
+        icon: <MdInfo size={22} />,
+        description: "Learn About CocoChain"
     },
     {
-        name: "Settings",
-        path: "/settings",
-        icon: <MdSettings size={22} />,
-        description: "Preferences"
+        name: "Contact Us",
+        path: "/contact",
+        icon: <MdContactMail size={22} />,
+        description: "Get In Touch"
     },
 ];
 

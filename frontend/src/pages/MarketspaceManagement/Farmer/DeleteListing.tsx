@@ -20,15 +20,34 @@ const DeleteListing: React.FC<Props> = ({ listing, onClose, onSuccess }) => {
             setLoading(true);
             setError(null);
 
-            // Simulate API call - replace with your actual deleteListing call
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            // await deleteListing(listing._id);
+            // Get auth token from localStorage
+            const user = window.localStorage.getItem("user");
+            const token = user ? JSON.parse(user).token : null;
 
+            if (!token) {
+                throw new Error("Authentication required. Please log in.");
+            }
+
+            // Make actual DELETE request to backend
+            const response = await fetch(`http://localhost:5001/api/listings/${listing._id}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                    "Content-Type": "application/json",
+                },
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || "Failed to delete listing");
+            }
+
+            // Success - call callbacks
             onSuccess();
             onClose();
         } catch (err: any) {
             console.error("Failed to delete listing:", err);
-            setError("Something went wrong while deleting the listing. Please try again.");
+            setError(err.message || "Something went wrong while deleting the listing. Please try again.");
         } finally {
             setLoading(false);
         }

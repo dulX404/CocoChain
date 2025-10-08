@@ -20,7 +20,7 @@ const FarmerDashboard: React.FC = () => {
       description: 'Manage your product listings and inventory',
       icon: ShoppingBag,
       color: 'from-blue-500 to-blue-600',
-      path: '/farmer/my-listings',
+      path: '/users/my-listings',
       stats: 'Create & edit listings'
     },
     {
@@ -28,7 +28,7 @@ const FarmerDashboard: React.FC = () => {
       description: 'View and manage your orders',
       icon: Package,
       color: 'from-purple-500 to-purple-600',
-      path: '/farmer/orders',
+      path: '/users/farmer-orders',
       stats: 'Track order status'
     },
     {
@@ -36,7 +36,7 @@ const FarmerDashboard: React.FC = () => {
       description: 'View sales reports and insights',
       icon: TrendingUp,
       color: 'from-orange-500 to-orange-600',
-      path: '/farmer/analytics',
+      path: '/users/analytics',
       stats: 'Performance metrics'
     },
   ];
@@ -52,44 +52,6 @@ const FarmerDashboard: React.FC = () => {
             <p className="text-green-100 text-lg">
               Manage your farm business, track finances, and grow your success with CocoChain
             </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 text-sm font-medium">Total Revenue</span>
-                <DollarSign className="h-5 w-5 text-green-600" />
-              </div>
-              <p className="text-2xl font-bold text-gray-900">LKR 0</p>
-              <p className="text-xs text-gray-500 mt-1">This month</p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 text-sm font-medium">Active Listings</span>
-                <ShoppingBag className="h-5 w-5 text-blue-600" />
-              </div>
-              <p className="text-2xl font-bold text-gray-900">0</p>
-              <p className="text-xs text-gray-500 mt-1">Products listed</p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 text-sm font-medium">Pending Orders</span>
-                <Package className="h-5 w-5 text-purple-600" />
-              </div>
-              <p className="text-2xl font-bold text-gray-900">0</p>
-              <p className="text-xs text-gray-500 mt-1">Awaiting fulfillment</p>
-            </div>
-
-            <div className="bg-white rounded-xl shadow-md p-6 border border-gray-200">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-gray-600 text-sm font-medium">Growth</span>
-                <TrendingUp className="h-5 w-5 text-orange-600" />
-              </div>
-              <p className="text-2xl font-bold text-gray-900">0%</p>
-              <p className="text-xs text-gray-500 mt-1">vs last month</p>
-            </div>
           </div>
 
           <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
@@ -118,14 +80,7 @@ const FarmerDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl shadow-lg p-6 border border-gray-200">
-            <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Activity</h2>
-            <div className="text-center py-12">
-              <Package className="h-12 w-12 text-gray-300 mx-auto mb-4" />
-              <p className="text-gray-500">No recent activity</p>
-              <p className="text-sm text-gray-400 mt-1">Your recent orders and updates will appear here</p>
-            </div>
-          </div>
+
         </div>
       </div>
     </div>

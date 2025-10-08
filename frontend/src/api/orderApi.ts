@@ -36,3 +36,10 @@ export const getMyOrders = async () => {
         headers: getAuthHeader(),
     });
 };
+
+// ✅ Get all orders for the logged-in farmer
+export const getFarmerOrders = async () => {
+    return await axios.get(`${API_URL}/farmer-orders`, {
+        headers: getAuthHeader(),
+    });
+};

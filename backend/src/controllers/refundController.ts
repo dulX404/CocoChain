@@ -1,43 +1,54 @@
 import Refund from "../models/refund.js";
 import type { Request, Response } from "express";
+import type { AuthRequest } from "../middleware/authMiddleware.js";
 import { Email } from "../utils/email.js";
 
 // ✅ Submit refund (only buyers can submit)
-export const submitRefund = async (req: Request, res: Response) => {
+// ✅ Submit refund (only buyers can submit)
+export const submitRefund = async (req: AuthRequest, res: Response) => {
   try {
-    const user = (req as any).user; // from mockAuth
-    if (!user || user.role !== "user") {
+    const user = req.user; // ✅ Comes from JWT via protect middleware
+
+    if (!user || user.role !== "buyer") {
       return res.status(403).json({ message: "Only buyers can submit refunds" });
     }
 
     const { orderId, description } = req.body;
+
     if (!orderId || !description) {
       return res
         .status(400)
         .json({ message: "Order ID and description are required" });
     }
 
+    // Check for uploaded evidence files
     if (!req.files || !Array.isArray(req.files) || req.files.length === 0) {
       return res.status(400).json({ message: "No files uploaded" });
     }
 
-    const evidences = req.files.map((file: any) => ({
+    // Map uploaded files (assuming multer or cloudinary middleware)
+    const evidences = (req.files as Express.Multer.File[]).map((file) => ({
       url: file.path,
       public_id: file.filename,
     }));
 
+    // Create refund record linked to the authenticated user
     const refund = new Refund({
-      userEmail: user.email, // from session
+      userEmail: user.email, // ✅ Automatically from JWT
       orderId,
       description,
       evidences,
     });
 
     await refund.save();
-    res.status(201).json({ message: "Refund submitted successfully", refund });
+
+    return res.status(201).json({
+      message: "Refund submitted successfully",
+      refund,
+    });
   } catch (err) {
     console.error("❌ submitRefund error:", err);
-    res.status(500).json({ message: "Server error" });
+    return res.status(500).json({ message: "Server error" });
   }
 };
 

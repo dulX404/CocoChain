@@ -10,6 +10,14 @@ export interface IUser extends Document {
     password: string;
     role: "user" | "buyer" | "admin" | "InventoryManager" | "OperationsManager" | "FinanceManager" | "Driver";
 
+    //aditional fields
+    address?: string;
+    city?: string;
+    district?: string;
+    nic?: string;
+    gender?: "male" | "female" | "other";
+    dateOfBirth?: Date;
+
     isVerified?: boolean;
     emailVerificationOTP?: number | undefined; // lowercase 'number'
     emailVerificationExpire?: Date | undefined;
@@ -17,6 +25,7 @@ export interface IUser extends Document {
     otpExpire?: Date | undefined;
 
     createdAt: Date;
+    updatedAt: Date;
     matchPassword(enteredPassword: string): Promise<boolean>;
 }
 
@@ -41,6 +50,28 @@ const userSchema: Schema<IUser> = new mongoose.Schema(
             enum: ["user","buyer" ,"admin", "InventoryManager", "OperationsManager", "FinanceManager", "Driver"],
             default: "user",
         },
+
+        //aditional fields
+        address: {type: String, trim: true },
+        city: {type: String, trim: true},
+        district: {type: String, trim: true},
+        nic: {type: String, 
+            trim: true,
+            validate: {
+                validator: function (v: string) {
+                     if (!v) return true; // Allow empty since it's optional
+                    return /^(\d{9}[VvXx]|\d{12})$/.test(v);
+                },
+                message: "NIC must be 9 digits or 12 digits",
+            },
+        },
+
+        gender: {
+            type: String,
+            enum: ["male","female","other"]
+        },
+        dateOfBirth: {type: Date},
+
         isVerified: { type: Boolean, default: false },
         emailVerificationOTP: { type: Number }, // explicitly type Number
         emailVerificationExpire: { type: Date },

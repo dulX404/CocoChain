@@ -42,6 +42,14 @@ import MyListings from "./pages/MarketspaceManagement/Farmer/MyListings";
 import AddListing from "./pages/MarketspaceManagement/Farmer/AddListing";
 import FarmerDashboard from "./pages/MarketspaceManagement/Farmer/FarmerDashboard";
 import FarmerFinanceTracker from "./pages/MarketspaceManagement/Farmer/FarmerFinanceTracker";
+import FarmerAnalytics from "./pages/MarketspaceManagement/Farmer/FarmerAnalytics";
+import MarketplaceLayoutBuyer from "./components/BuyerMarketspaceLayout";
+import AllListings from "./pages/MarketspaceManagement/Buyer/AllListings";
+import BuyerOrdersPage from "./pages/MarketspaceManagement/Buyer/BuyerOrdersPage";
+import ListingDetail from "./components/ListingDetail";
+import AboutUs from "./pages/MarketspaceManagement/Buyer/AboutUs";
+import ContactUs from "./pages/MarketspaceManagement/Buyer/ContactUs";
+import FarmerOrdersPage from "./pages/MarketspaceManagement/Farmer/FarmerOrdersPage";
 
 
 // Finance Management
@@ -64,6 +72,9 @@ import OrderAssignment from "./pages/LogisticsManagement/OrderAssignment";
 import DriverDeliveries from "./pages/LogisticsManagement/DriverDeliveries";
 import DriverExpenses from "./pages/LogisticsManagement/DriverExpenses";
 import DriverVehicle from "./pages/LogisticsManagement/DriverVehicle";
+import LiveTracking from "./pages/LogisticsManagement/LiveTracking";
+
+import FarmerSettings from "./pages/MarketspaceManagement/Farmer/FarmerSettings";
 
 // Stripe Configuration
 const stripePromise = loadStripe(
@@ -116,6 +127,20 @@ const App: React.FC = () => {
             <FarmerFinanceTracker />
           </ProtectedRoute>
         }
+      /><Route
+        path="/users/analytics"
+        element={
+          <ProtectedRoute allowedRoles={["user", "admin"]}>
+            <FarmerAnalytics />
+          </ProtectedRoute>
+        }
+      /><Route
+        path="/users/settings"
+        element={
+          <ProtectedRoute allowedRoles={["user"]}>
+            <FarmerSettings />
+          </ProtectedRoute>
+        }
       />
 
       {/* ==================== MARKETSPACE ROUTES ==================== */}
@@ -149,6 +174,42 @@ const App: React.FC = () => {
       />
 
       <Route
+        path="/about"
+        element={
+          <MarketplaceLayoutBuyer>
+            <AboutUs />
+          </MarketplaceLayoutBuyer>
+        }
+      />
+
+      <Route
+        path="/contact"
+        element={
+          <MarketplaceLayoutBuyer>
+            <ContactUs />
+          </MarketplaceLayoutBuyer>
+        }
+      />
+
+      <Route
+        path="/users/about"
+        element={
+          <MarketspaceLayout>
+            <AboutUs />
+          </MarketspaceLayout>
+        }
+      />
+
+      <Route
+        path="/users/contact"
+        element={
+          <MarketspaceLayout>
+            <ContactUs />
+          </MarketspaceLayout>
+        }
+      />
+
+      <Route
         path="/users/my-listings"
         element={
           <ProtectedRoute allowedRoles={["farmOwner", "admin", "user"]}>
@@ -163,9 +224,32 @@ const App: React.FC = () => {
         path="/create-listing"
         element={
           <ProtectedRoute allowedRoles={["farmOwner", "user"]}>
-            <RoleBasedMarketspaceLayout>
+            <MarketspaceLayout>
               <AddListing onSuccess={() => { }} onClose={() => { }} />
-            </RoleBasedMarketspaceLayout>
+            </MarketspaceLayout>
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/users/farmer-orders"
+        element={
+          <ProtectedRoute allowedRoles={["user", "farmOwner", "admin"]}>
+            <MarketspaceLayout>
+              <FarmerOrdersPage />
+            </MarketspaceLayout>
+          </ProtectedRoute>
+        }
+      />
+
+
+      <Route
+        path="/myorders"
+        element={
+          <ProtectedRoute allowedRoles={["user", "buyer", "admin"]}>
+            <MarketplaceLayoutBuyer>
+              <BuyerOrdersPage />
+            </MarketplaceLayoutBuyer>
           </ProtectedRoute>
         }
       />
@@ -335,6 +419,16 @@ const App: React.FC = () => {
           </ProtectedRoute>
         }
       />
+
+      <Route
+        path="/logistics/monitor"
+        element={
+          <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
+            <LiveTracking />
+          </ProtectedRoute>
+        }
+      />
+
 
       {/* ==================== DRIVER ROUTES ==================== */}
       <Route

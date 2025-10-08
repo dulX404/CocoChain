@@ -36,9 +36,11 @@ import orderAssignmentRoutes from './routes/orderAssignmentRoutes.js'
 import driverDeliveryRoutes from './routes/driverDeliveryRoutes.js'
 import driverExpenseRoutes from './routes/driverExpenseRoutes.js'
 import managerExpenseRoutes from './routes/managerExpenseRoutes.js'
+import driverLocationRoutes from './routes/driverLocationRoutes.js'
 
 //nimesh routes
 import farmerFinanceRoutes from "./routes/farmerFinanceRoutes.js"
+import framerRoutes from "./routes/farmerRoutes.js"
 
 const app = express();
 const PORT = Number(process.env.PORT) || 5001;
@@ -84,6 +86,7 @@ app.use(morgan("dev"));
 // Routes
 app.use("/api/user", userRoutes);
 app.use("/api/farmer-finance", farmerFinanceRoutes);
+app.use("/api/farmer-analytics", framerRoutes);
 app.use("/api/listings", listingRoutes);
 app.use("/api/orders", orderRoutes);
 
@@ -105,6 +108,7 @@ app.use('/api/order-assignment', orderAssignmentRoutes)
 app.use('/api/driver-delivery', driverDeliveryRoutes)
 app.use('/api/driver-expense', driverExpenseRoutes);
 app.use('/api/manager-expense', managerExpenseRoutes);
+app.use('/api/driver-location', driverLocationRoutes);
 
 app.get("/", (req, res) => {
   res.send("API is running");

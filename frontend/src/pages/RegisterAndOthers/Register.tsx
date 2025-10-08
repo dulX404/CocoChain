@@ -34,7 +34,7 @@ const Register = () => {
       setMessage(res.data.message);
       navigate("/verify-email", { state: { email } });
     } catch (err: any) {
-      setMessage(err.response?.data?.message || "Registration failed");
+      setMessage(err.response?.data?.message || "Farmer Registration failed");
     }
   };
 
