@@ -131,6 +131,11 @@ async function getDistanceAndDuration(
     const apiKey = process.env.GOOGLE_MAPS_API_KEY;
     const url = `https://maps.googleapis.com/maps/api/distancematrix/json?units=metric&origins=${origin.lat},${origin.lng}&destinations=${destination.lat},${destination.lng}&key=${apiKey}`;
 
+    console.log("🌍 Fetching distance data from Google Maps API...");
+    console.log("🔹 Origin:", origin);
+    console.log("🔹 Destination:", destination);
+    console.log("🔹 Request URL:", url);
+
     const res = await fetch(url);
     const data = (await res.json()) as {
         rows?: { elements?: { status: string; distance: { value: number }; duration: { value: number } }[] }[];

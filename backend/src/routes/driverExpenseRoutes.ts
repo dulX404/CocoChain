@@ -1,19 +1,15 @@
 import { Router } from 'express';
-import { 
-  getAllSubmittedExpenses, 
-  getExpensesByOrder,
-  approveExpense,
-  rejectExpense,
-  getExpenseStats
-} from '../controllers/managerExpenseController.js';
+import {
+  getMyExpenses,
+  addExpense,
+  deleteMyExpense
+} from '../controllers/driverExpenseController.js'; // ✅ CORRECT CONTROLLER
 import { verifyToken } from '../middleware/token-manager.js';
 
 const router = Router();
 
-router.get('/submitted', verifyToken, getAllSubmittedExpenses);
-router.get('/stats', verifyToken, getExpenseStats);
-router.get('/order/:orderId', verifyToken, getExpensesByOrder);
-router.patch('/:expenseId/approve', verifyToken, approveExpense);
-router.patch('/:expenseId/reject', verifyToken, rejectExpense);
+router.get('/my-expenses', verifyToken, getMyExpenses);
+router.post('/add', verifyToken, addExpense);
+router.delete('/:expenseId', verifyToken, deleteMyExpense);
 
 export default router;

@@ -265,7 +265,7 @@ const App: React.FC = () => {
         path="/warehouse"
         element={
           <ProtectedRoute allowedRoles={["InventoryManager", "admin"]}>
-            <WarehouseDashboard />
+            <Dashboard />
           </ProtectedRoute>
         }
       />
@@ -437,7 +437,7 @@ const App: React.FC = () => {
         path="/logistics/profile"
         element={
           <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
-            <ManagerUserProfile  />
+            <ManagerUserProfile />
           </ProtectedRoute>
         }
       />
@@ -445,7 +445,7 @@ const App: React.FC = () => {
         path="/logistics/reports"
         element={
           <ProtectedRoute allowedRoles={["OperationsManager", "admin"]}>
-            <CompletedDeliveries  />
+            <CompletedDeliveries />
           </ProtectedRoute>
         }
       />

@@ -7,10 +7,15 @@ import Order from '../models/Order.js';
 export const getMyExpenses = async (req: Request, res: Response) => {
   try {
     const userId = res.locals.jwtData?.id;
-    
+
     const driver = await DriverProfile.findOne({ userId });
     if (!driver || !driver.currentOrderId) {
-      return res.json({ expenses: [], hasActiveOrder: false });
+      return res.json({
+        expenses: [],
+        hasActiveOrder: false,
+        total: 0,          // ADD THIS
+        count: 0           // ADD THIS
+      });
     }
 
     const expenses = await Expense.find({
@@ -18,16 +23,21 @@ export const getMyExpenses = async (req: Request, res: Response) => {
       order: driver.currentOrderId
     }).sort({ createdAt: -1 });
 
-    res.json({ 
-      expenses, 
+    // ADD THESE 2 LINES:
+    const total = expenses.reduce((sum, exp) => sum + exp.amount, 0);
+    const count = expenses.length;
+
+    res.json({
+      expenses,
       hasActiveOrder: true,
-      orderId: driver.currentOrderId 
+      orderId: driver.currentOrderId,
+      total,    // ADD THIS
+      count     // ADD THIS
     });
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }
 };
-
 // Add expense to current delivery
 export const addExpense = async (req: Request, res: Response) => {
   try {
@@ -36,8 +46,8 @@ export const addExpense = async (req: Request, res: Response) => {
 
     const driver = await DriverProfile.findOne({ userId });
     if (!driver || !driver.currentOrderId) {
-      return res.status(400).json({ 
-        message: 'No active delivery. You can only add expenses during an active delivery.' 
+      return res.status(400).json({
+        message: 'No active delivery. You can only add expenses during an active delivery.'
       });
     }
 
@@ -76,8 +86,8 @@ export const deleteMyExpense = async (req: Request, res: Response) => {
     });
 
     if (!expense) {
-      return res.status(404).json({ 
-        message: 'Expense not found or already submitted' 
+      return res.status(404).json({
+        message: 'Expense not found or already submitted'
       });
     }
 
@@ -92,9 +102,9 @@ export const submitExpenses = async (orderId: string) => {
   try {
     await Expense.updateMany(
       { order: orderId, status: 'pending' },
-      { 
+      {
         status: 'pending', // Keep as pending for manager review
-        submittedAt: new Date() 
+        submittedAt: new Date()
       }
     );
   } catch (error) {

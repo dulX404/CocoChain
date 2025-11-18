@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { GoogleMap, LoadScript, Marker, Polyline, InfoWindow } from '@react-google-maps/api';
-import axios from 'axios';
 import OperationsManagerLayout from '../../components/OperationsManagerLayout';
-import { 
-  MapPin, Truck, Package, DollarSign, Navigation, Loader, AlertCircle, 
-  X, User, Phone, Calendar, Tag
+import {
+  MapPin, Truck, Package, DollarSign, Navigation, Loader, AlertCircle,
+  X, User, Phone, Eye, Map
 } from 'lucide-react';
 
 interface Expense {
@@ -50,17 +49,14 @@ const getToken = () => {
   return user ? JSON.parse(user).token : null;
 };
 
-const api = axios.create({
-  baseURL: 'http://localhost:5001/api'
-});
-
-api.interceptors.request.use((config) => {
+const apiCall = async (endpoint: string) => {
   const token = getToken();
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+  const response = await fetch(`http://localhost:5001/api${endpoint}`, {
+    headers: { 'Authorization': `Bearer ${token}` }
+  });
+  if (!response.ok) throw new Error('API failed');
+  return response.json();
+};
 
 const mapContainerStyle = {
   width: '100%',
@@ -72,15 +68,55 @@ const defaultCenter = {
   lng: 80.7718
 };
 
+const createPickupIcon = () => {
+  const svg = `
+    <svg width="120" height="50" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="100" height="35" rx="8" fill="white" stroke="#2563eb" stroke-width="3"/>
+      <text x="60" y="33" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#2563eb">PICKUP</text>
+    </svg>
+  `;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+};
+
+const createDropoffIcon = () => {
+  const svg = `
+    <svg width="120" height="50" xmlns="http://www.w3.org/2000/svg">
+      <rect x="10" y="10" width="100" height="35" rx="8" fill="white" stroke="#dc2626" stroke-width="3"/>
+      <text x="60" y="33" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold" fill="#dc2626">DROPOFF</text>
+    </svg>
+  `;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+};
+
+const createTruckIcon = () => {
+  const svg = `
+    <svg width="80" height="80" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="40" cy="40" r="35" fill="white" stroke="#000" stroke-width="2"/>
+      <g transform="translate(25, 30)">
+        <rect x="0" y="5" width="30" height="15" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+        <rect x="2" y="0" width="26" height="7" fill="#374151" stroke="#fff" stroke-width="2"/>
+        <circle cx="8" cy="22" r="3" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+        <circle cx="22" cy="22" r="3" fill="#1f2937" stroke="#fff" stroke-width="2"/>
+        <rect x="10" y="8" width="4" height="5" fill="#3b82f6"/>
+        <rect x="16" y="8" width="4" height="5" fill="#3b82f6"/>
+      </g>
+    </svg>
+  `;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+};
+
 const LiveTracking: React.FC = () => {
   const [activeDeliveries, setActiveDeliveries] = useState<ActiveDelivery[]>([]);
-  const [selectedDelivery, setSelectedDelivery] = useState<ActiveDelivery | null>(null);
+  const [selectedDeliveryForMap, setSelectedDeliveryForMap] = useState<ActiveDelivery | null>(null);
   const [detailsModalOpen, setDetailsModalOpen] = useState(false);
   const [modalDelivery, setModalDelivery] = useState<ActiveDelivery | null>(null);
   const [expenses, setExpenses] = useState<Expense[]>([]);
   const [loadingExpenses, setLoadingExpenses] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mapCenter, setMapCenter] = useState(defaultCenter);
+  const [showInfoWindow, setShowInfoWindow] = useState(false);
+  const [animatedPath, setAnimatedPath] = useState<Array<{ lat: number, lng: number }>>([]);
+  const [animationProgress, setAnimationProgress] = useState(0);
 
   useEffect(() => {
     fetchActiveDeliveries();
@@ -88,10 +124,50 @@ const LiveTracking: React.FC = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // Continuous animation loop
+  useEffect(() => {
+    if (selectedDeliveryForMap) {
+      const timer = setInterval(() => {
+        setAnimationProgress(prev => (prev >= 1 ? 0 : prev + 0.01));
+      }, 30);
+      return () => clearInterval(timer);
+    }
+  }, [selectedDeliveryForMap]);
+
+  // Create straight line animation
+  useEffect(() => {
+    if (selectedDeliveryForMap?.delivery) {
+      const pickup = selectedDeliveryForMap.delivery.pickup;
+      const dropoff = selectedDeliveryForMap.delivery.dropoff;
+
+      if (pickup && dropoff) {
+        const fullPath = createStraightPath(pickup, dropoff);
+        const currentIndex = Math.floor(fullPath.length * animationProgress);
+        setAnimatedPath(fullPath.slice(0, Math.max(currentIndex + 1, 2)));
+      }
+    }
+  }, [selectedDeliveryForMap, animationProgress]);
+
+  const createStraightPath = (
+    start: { lat: number, lng: number },
+    end: { lat: number, lng: number }
+  ) => {
+    const points = [];
+    const steps = 100;
+
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const lat = start.lat + (end.lat - start.lat) * t;
+      const lng = start.lng + (end.lng - start.lng) * t;
+      points.push({ lat, lng });
+    }
+    return points;
+  };
+
   const fetchActiveDeliveries = async () => {
     try {
-      const response = await api.get<ActiveDelivery[]>('/driver-location/active-deliveries');
-      setActiveDeliveries(response.data);
+      const response = await apiCall('/driver-location/active-deliveries');
+      setActiveDeliveries(response);
     } catch (err) {
       console.error('Error fetching deliveries:', err);
     } finally {
@@ -102,8 +178,8 @@ const LiveTracking: React.FC = () => {
   const fetchExpenses = async (orderId: string) => {
     setLoadingExpenses(true);
     try {
-      const response = await api.get(`/manager-expense/order/${orderId}`);
-      setExpenses(response.data.expenses || []);
+      const response = await apiCall(`/manager-expense/order/${orderId}`);
+      setExpenses(response.expenses || []);
     } catch (err) {
       console.error('Error fetching expenses:', err);
       setExpenses([]);
@@ -118,13 +194,14 @@ const LiveTracking: React.FC = () => {
     fetchExpenses(delivery.order._id);
   };
 
-  const handleMarkerClick = (delivery: ActiveDelivery) => {
-    setSelectedDelivery(delivery);
-    if (delivery.driver.currentLocation) {
-      setMapCenter({
-        lat: delivery.driver.currentLocation.lat,
-        lng: delivery.driver.currentLocation.lng
-      });
+  const handleViewOnMap = (delivery: ActiveDelivery) => {
+    setSelectedDeliveryForMap(delivery);
+    setAnimationProgress(0);
+    setAnimatedPath([]);
+    if (delivery.delivery) {
+      const centerLat = (delivery.delivery.pickup.lat + delivery.delivery.dropoff.lat) / 2;
+      const centerLng = (delivery.delivery.pickup.lng + delivery.delivery.dropoff.lng) / 2;
+      setMapCenter({ lat: centerLat, lng: centerLng });
     }
   };
 
@@ -132,11 +209,11 @@ const LiveTracking: React.FC = () => {
     const R = 6371;
     const dLat = (lat2 - lat1) * Math.PI / 180;
     const dLon = (lon2 - lon1) * Math.PI / 180;
-    const a = 
-      Math.sin(dLat/2) * Math.sin(dLat/2) +
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
       Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-      Math.sin(dLon/2) * Math.sin(dLon/2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     return R * c;
   };
 
@@ -149,6 +226,22 @@ const LiveTracking: React.FC = () => {
       other: 'bg-gray-100 text-gray-700'
     };
     return colors[category] || colors.other;
+  };
+
+  const formatDateTime = (dateString: string) => {
+    if (!dateString) return 'N/A';
+    try {
+      const date = new Date(dateString);
+      if (isNaN(date.getTime())) return 'N/A';
+      return date.toLocaleTimeString();
+    } catch {
+      return 'N/A';
+    }
+  };
+
+  const getVehicleCapacity = (vehicle: any) => {
+    if (!vehicle || typeof vehicle.capacityKg !== 'number') return '0.0';
+    return (vehicle.capacityKg / 1000).toFixed(1);
   };
 
   if (loading) {
@@ -165,7 +258,6 @@ const LiveTracking: React.FC = () => {
   return (
     <OperationsManagerLayout>
       <div className="space-y-6">
-        {/* Header */}
         <div className="bg-white rounded-xl shadow-sm border p-6">
           <div className="flex items-center justify-between">
             <div>
@@ -190,110 +282,138 @@ const LiveTracking: React.FC = () => {
           </div>
         ) : (
           <div className="grid lg:grid-cols-3 gap-6">
-            {/* Map */}
             <div className="lg:col-span-2">
               <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+                <div className="p-4 bg-gray-50 border-b">
+                  <p className="text-sm text-gray-600">
+                    {selectedDeliveryForMap
+                      ? `Tracking: ${selectedDeliveryForMap.driver.name}`
+                      : 'Select a delivery to view route on map'}
+                  </p>
+                  {selectedDeliveryForMap && (
+                    <button
+                      onClick={() => {
+                        setSelectedDeliveryForMap(null);
+                        setAnimatedPath([]);
+                        setAnimationProgress(0);
+                        setMapCenter(defaultCenter);
+                      }}
+                      className="mt-2 text-sm text-green-600 hover:text-green-700 font-medium"
+                    >
+                      Clear Map
+                    </button>
+                  )}
+                </div>
                 <LoadScript googleMapsApiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
                   <GoogleMap
                     mapContainerStyle={mapContainerStyle}
                     center={mapCenter}
-                    zoom={10}
+                    zoom={selectedDeliveryForMap ? 11 : 9}
                   >
-                    {activeDeliveries.map((delivery) => {
-                      if (!delivery.driver.currentLocation || !delivery.delivery) return null;
+                    {selectedDeliveryForMap && selectedDeliveryForMap.driver.currentLocation && (
+                      <>
+                        <Marker
+                          position={{
+                            lat: selectedDeliveryForMap.delivery.pickup.lat,
+                            lng: selectedDeliveryForMap.delivery.pickup.lng
+                          }}
+                          icon={{
+                            url: createPickupIcon(),
+                            scaledSize: new window.google.maps.Size(120, 50),
+                            anchor: new window.google.maps.Point(60, 25)
+                          }}
+                        />
 
-                      return (
-                        <React.Fragment key={delivery.driver.id}>
-                          <Marker
+                        <Marker
+                          position={{
+                            lat: selectedDeliveryForMap.driver.currentLocation.lat,
+                            lng: selectedDeliveryForMap.driver.currentLocation.lng
+                          }}
+                          onClick={() => setShowInfoWindow(true)}
+                          icon={{
+                            url: createTruckIcon(),
+                            scaledSize: new window.google.maps.Size(80, 80),
+                            anchor: new window.google.maps.Point(40, 40)
+                          }}
+                        />
+
+                        <Marker
+                          position={{
+                            lat: selectedDeliveryForMap.delivery.dropoff.lat,
+                            lng: selectedDeliveryForMap.delivery.dropoff.lng
+                          }}
+                          icon={{
+                            url: createDropoffIcon(),
+                            scaledSize: new window.google.maps.Size(120, 50),
+                            anchor: new window.google.maps.Point(60, 25)
+                          }}
+                        />
+
+                        {animatedPath.length > 1 && (
+                          <>
+                            <Polyline
+                              path={animatedPath}
+                              options={{
+                                strokeColor: '#000000',
+                                strokeOpacity: 0.7,
+                                strokeWeight: 6,
+                                geodesic: false,
+                                zIndex: 1
+                              }}
+                            />
+                            <Polyline
+                              path={animatedPath.slice(-15)}
+                              options={{
+                                strokeColor: '#3b82f6',
+                                strokeOpacity: 1,
+                                strokeWeight: 8,
+                                geodesic: false,
+                                zIndex: 2
+                              }}
+                            />
+                          </>
+                        )}
+
+                        {showInfoWindow && (
+                          <InfoWindow
                             position={{
-                              lat: delivery.driver.currentLocation.lat,
-                              lng: delivery.driver.currentLocation.lng
+                              lat: selectedDeliveryForMap.driver.currentLocation.lat,
+                              lng: selectedDeliveryForMap.driver.currentLocation.lng
                             }}
-                            onClick={() => handleMarkerClick(delivery)}
-                            icon={{
-                              url: 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`
-                                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="green" stroke-width="2">
-                                  <path d="M5 17h14v-5l-1.5-1.5a2 2 0 0 0-1.4-.6H7.9a2 2 0 0 0-1.4.6L5 12v5z"/>
-                                  <path d="M3 17h2M19 17h2"/>
-                                  <circle cx="7" cy="17" r="2"/>
-                                  <circle cx="17" cy="17" r="2"/>
-                                </svg>
-                              `)
-                            }}
-                          />
-
-                          <Marker
-                            position={{
-                              lat: delivery.delivery.pickup.lat,
-                              lng: delivery.delivery.pickup.lng
-                            }}
-                            icon={{ url: 'http://maps.google.com/mapfiles/ms/icons/blue-dot.png' }}
-                          />
-
-                          <Marker
-                            position={{
-                              lat: delivery.delivery.dropoff.lat,
-                              lng: delivery.delivery.dropoff.lng
-                            }}
-                            icon={{ url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png' }}
-                          />
-
-                          <Polyline
-                            path={[
-                              { lat: delivery.delivery.pickup.lat, lng: delivery.delivery.pickup.lng },
-                              { lat: delivery.driver.currentLocation.lat, lng: delivery.driver.currentLocation.lng },
-                              { lat: delivery.delivery.dropoff.lat, lng: delivery.delivery.dropoff.lng }
-                            ]}
-                            options={{
-                              strokeColor: '#16a34a',
-                              strokeOpacity: 0.8,
-                              strokeWeight: 3
-                            }}
-                          />
-                        </React.Fragment>
-                      );
-                    })}
-
-                    {selectedDelivery?.driver.currentLocation && (
-                      <InfoWindow
-                        position={{
-                          lat: selectedDelivery.driver.currentLocation.lat,
-                          lng: selectedDelivery.driver.currentLocation.lng
-                        }}
-                        onCloseClick={() => setSelectedDelivery(null)}
-                      >
-                        <div className="p-2">
-                          <h3 className="font-bold text-gray-900">{selectedDelivery.driver.name}</h3>
-                          <p className="text-sm text-gray-600">{selectedDelivery.vehicle.make} {selectedDelivery.vehicle.model}</p>
-                          <p className="text-xs text-gray-500 mt-1">
-                            {selectedDelivery.driver.currentLocation && selectedDelivery.delivery &&
-                              `${calculateDistance(
-                                selectedDelivery.driver.currentLocation.lat,
-                                selectedDelivery.driver.currentLocation.lng,
-                                selectedDelivery.delivery.dropoff.lat,
-                                selectedDelivery.delivery.dropoff.lng
-                              ).toFixed(1)} km from destination`
-                            }
-                          </p>
-                        </div>
-                      </InfoWindow>
+                            onCloseClick={() => setShowInfoWindow(false)}
+                          >
+                            <div className="p-2">
+                              <h3 className="font-bold text-gray-900">{selectedDeliveryForMap.driver.name}</h3>
+                              <p className="text-sm text-gray-600">
+                                {selectedDeliveryForMap.vehicle.make} {selectedDeliveryForMap.vehicle.model}
+                              </p>
+                              <p className="text-xs text-gray-500 mt-1">
+                                {calculateDistance(
+                                  selectedDeliveryForMap.driver.currentLocation.lat,
+                                  selectedDeliveryForMap.driver.currentLocation.lng,
+                                  selectedDeliveryForMap.delivery.dropoff.lat,
+                                  selectedDeliveryForMap.delivery.dropoff.lng
+                                ).toFixed(1)} km from destination
+                              </p>
+                            </div>
+                          </InfoWindow>
+                        )}
+                      </>
                     )}
                   </GoogleMap>
                 </LoadScript>
               </div>
             </div>
 
-            {/* Active Deliveries List */}
             <div className="space-y-4">
               <h2 className="text-lg font-bold">Active Deliveries</h2>
               {activeDeliveries.filter(d => d.delivery).map((delivery) => (
                 <div
                   key={delivery.driver.id}
-                  className={`bg-white rounded-lg shadow-sm border-2 p-4 cursor-pointer transition-all ${
-                    selectedDelivery?.driver.id === delivery.driver.id
+                  className={`bg-white rounded-lg shadow-sm border-2 p-4 transition-all ${selectedDeliveryForMap?.driver.id === delivery.driver.id
                       ? 'border-green-500 bg-green-50'
-                      : 'border-gray-200 hover:border-green-300'
-                  }`}
+                      : 'border-gray-200'
+                    }`}
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div>
@@ -329,23 +449,31 @@ const LiveTracking: React.FC = () => {
                     )}
                   </div>
 
-                  <button
-                    onClick={() => handleViewDetails(delivery)}
-                    className="w-full py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors"
-                  >
-                    View Details
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleViewOnMap(delivery)}
+                      className="flex-1 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Map className="h-4 w-4" />
+                      View Route
+                    </button>
+                    <button
+                      onClick={() => handleViewDetails(delivery)}
+                      className="flex-1 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg font-medium transition-colors flex items-center justify-center gap-2"
+                    >
+                      <Eye className="h-4 w-4" />
+                      Details
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
         )}
 
-        {/* Details Modal */}
         {detailsModalOpen && modalDelivery && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
             <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-auto">
-              {/* Modal Header */}
               <div className="sticky top-0 bg-gradient-to-r from-green-600 to-green-700 text-white p-6 flex items-center justify-between">
                 <div>
                   <h2 className="text-2xl font-bold">Delivery Details</h2>
@@ -360,7 +488,6 @@ const LiveTracking: React.FC = () => {
               </div>
 
               <div className="p-6 space-y-6">
-                {/* Driver Info */}
                 <div className="bg-gray-50 rounded-xl p-4">
                   <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
                     <User className="h-5 w-5 text-green-600" />
@@ -385,13 +512,14 @@ const LiveTracking: React.FC = () => {
                     {modalDelivery.driver.currentLocation && (
                       <div>
                         <p className="text-gray-600">Last Location Update</p>
-                        <p className="font-semibold">{new Date(modalDelivery.driver.currentLocation.lastUpdated).toLocaleTimeString()}</p>
+                        <p className="font-semibold">
+                          {formatDateTime(modalDelivery.driver.currentLocation.lastUpdated)}
+                        </p>
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Vehicle Info */}
                 <div className="bg-gray-50 rounded-xl p-4">
                   <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
                     <Truck className="h-5 w-5 text-green-600" />
@@ -408,12 +536,11 @@ const LiveTracking: React.FC = () => {
                     </div>
                     <div>
                       <p className="text-gray-600">Capacity</p>
-                      <p className="font-semibold">{(modalDelivery.vehicle.capacityKg / 1000).toFixed(1)}T</p>
+                      <p className="font-semibold">{getVehicleCapacity(modalDelivery.vehicle)}T</p>
                     </div>
                   </div>
                 </div>
 
-                {/* Order Info */}
                 <div className="bg-gray-50 rounded-xl p-4">
                   <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
                     <Package className="h-5 w-5 text-green-600" />
@@ -439,7 +566,6 @@ const LiveTracking: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Expenses */}
                 <div className="bg-gray-50 rounded-xl p-4">
                   <h3 className="font-bold text-lg mb-3 flex items-center gap-2">
                     <DollarSign className="h-5 w-5 text-green-600" />
@@ -483,13 +609,12 @@ const LiveTracking: React.FC = () => {
           </div>
         )}
 
-        {/* Info Banner */}
         <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
           <div className="flex items-start gap-3">
             <AlertCircle className="h-5 w-5 text-blue-600 mt-0.5" />
             <div className="text-sm text-blue-800">
               <p className="font-medium mb-1">Live Tracking Active</p>
-              <p>Driver locations update every 60 seconds. Click "View Details" to see expenses and full delivery information.</p>
+              <p>Driver locations update every 60 seconds. Click "View Route" to see the animated delivery route from pickup to dropoff.</p>
             </div>
           </div>
         </div>
