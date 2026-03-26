@@ -29,3 +29,17 @@ export const generateOrderBill = async (orderId: string) => {
         responseType: "blob", // so it can download/open the PDF
     });
 };
+
+// ✅ Get all orders for the logged-in buyer
+export const getMyOrders = async () => {
+    return await axios.get(`${API_URL}/myorders`, {
+        headers: getAuthHeader(),
+    });
+};
+
+// ✅ Get all orders for the logged-in farmer
+export const getFarmerOrders = async () => {
+    return await axios.get(`${API_URL}/farmer-orders`, {
+        headers: getAuthHeader(),
+    });
+};

@@ -11,8 +11,9 @@ import cookieParser from "cookie-parser";
 import listingRoutes from "./routes/listingRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import http from "http";
-import { Server as SocketIOServer } from "socket.io";
-import chatHandler from "./sockets/chatHandler.js";
+import { createServer } from 'http';
+import { Server } from 'socket.io';
+
 
 //Hiba Routes
 import staffRouter from "./routes/staff.js";
@@ -41,9 +42,6 @@ import driverLocationRoutes from './routes/driverLocationRoutes.js'
 import farmerFinanceRoutes from "./routes/farmerFinanceRoutes.js"
 import framerRoutes from "./routes/farmerRoutes.js"
 
-
-dotenv.config();
-
 const app = express();
 const PORT = Number(process.env.PORT) || 5001;
 console.log("Cloudinary Config Check:", {
@@ -54,14 +52,17 @@ console.log("Cloudinary Config Check:", {
 
 
 const envPath = path.resolve(process.cwd(), ".env");
-const server = http.createServer(app);
+const server = createServer(app);
 
-const io = new SocketIOServer(server, {
+// Socket.io setup with CORS
+const io = new Server(server, {
   cors: {
-    origin: "http://localhost:5173",
-    credentials: true,
-  },
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    methods: ["GET", "POST"],
+    credentials: true
+  }
 });
+
 
 // Verify required environment variables
 if (
@@ -74,12 +75,6 @@ if (
   console.error("❌ Missing required environment variables");
   process.exit(1);
 }
-
-// check chat server connections
-io.on("connection", (socket) => {
-  console.log("🟢 New client connected:", socket.id);
-  chatHandler(io, socket);
-});
 
 // Middleware
 app.use(cors());
@@ -108,7 +103,7 @@ app.use("/api/payments", paymentRoutes);
 
 
 app.use("/api/vehicle", vehicleRoutes);
-app.use('/api/driverprofile' , driverProfileRoutes);
+app.use('/api/driverprofile', driverProfileRoutes);
 app.use('/api/order-assignment', orderAssignmentRoutes)
 app.use('/api/driver-delivery', driverDeliveryRoutes)
 app.use('/api/driver-expense', driverExpenseRoutes);
@@ -118,6 +113,7 @@ app.use('/api/driver-location', driverLocationRoutes);
 app.get("/", (req, res) => {
   res.send("API is running");
 });
+
 
 async function startServer() {
   try {

@@ -4,8 +4,8 @@ import {
     MdDashboard,
     MdListAlt,
     MdShoppingCart,
-    MdMessage,
-    MdSettings,
+    MdInfo,
+    MdContactMail,
     MdLogout,
     MdAttachMoney,
 } from "react-icons/md";
@@ -25,7 +25,7 @@ const navItems: NavItem[] = [
         icon: <MdDashboard size={20} />,
         description: "Overview & Analytics"
     },
-     {
+    {
         name: "Finance Tracker",
         path: "/users/finance",
         icon: <MdAttachMoney size={20} />,
@@ -39,23 +39,21 @@ const navItems: NavItem[] = [
     },
     {
         name: "Orders",
-        path: "/users/orders",
+        path: "/users/farmer-orders",
         icon: <MdShoppingCart size={20} />,
-        badge: 3,
         description: "Active Orders"
     },
     {
-        name: "Messages",
-        path: "/users/messages",
-        icon: <MdMessage size={20} />,
-        badge: 5,
-        description: "Customer Chat"
+        name: "About Us",
+        path: "/users/about",
+        icon: <MdInfo size={22} />,
+        description: "Learn About CocoChain"
     },
     {
-        name: "Settings",
-        path: "/users/settings",
-        icon: <MdSettings size={20} />,
-        description: "Preferences"
+        name: "Contact Us",
+        path: "/users/contact",
+        icon: <MdContactMail size={22} />,
+        description: "Get In Touch"
     },
 ];
 
@@ -66,13 +64,13 @@ const FarmerNavbar: React.FC = () => {
         // Clear all authentication data from localStorage
         localStorage.removeItem('user');
         localStorage.removeItem('token');
-        
+
         // Optional: Clear any other stored data
         // localStorage.clear(); // Use this if you want to clear everything
-        
+
         // Redirect to login page
         navigate('/login');
-        
+
         // Optional: Show a success message (if you have a toast/notification system)
         console.log('Logged out successfully');
     };

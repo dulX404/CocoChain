@@ -51,7 +51,7 @@ const Login = () => {
           navigate("/finance");
           break;
         case "buyer":
-          navigate("/marketspace");
+          navigate("/marketplace");
           break;
         default:
           navigate("/");

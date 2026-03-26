@@ -52,11 +52,11 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
         map: listing.images?.map || "",
     });
 
-    const [filesState, setFilesState] = useState<Record<keyof ListingImages, File[] | File | null>>({
+    const [newFiles, setNewFiles] = useState<Record<keyof ListingImages, File[]>>({
         farm: [],
         products: [],
         certifications: [],
-        map: null,
+        map: [],
     });
 
     const [replaceIndexes, setReplaceIndexes] = useState<Record<string, number[]>>({});
@@ -65,9 +65,10 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
 
     const [touched, setTouched] = useState<Record<string, boolean>>({});
     const [errors, setErrors] = useState<Record<string, string>>({});
+    const [isSubmitting, setIsSubmitting] = useState(false);
 
     const { isLoaded, loadError } = useLoadScript({
-        googleMapsApiKey: "YOUR_API_KEY_HERE",
+        googleMapsApiKey: import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "",
         libraries: ["places"],
     });
 
@@ -98,80 +99,120 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
         const { name, value } = e.target;
         setFormState(prev => ({ ...prev, [name]: value }));
     };
+
     const handleBlur = (field: string) => setTouched(prev => ({ ...prev, [field]: true }));
 
     const handleFilesChange = (section: keyof ListingImages, e: React.ChangeEvent<HTMLInputElement>) => {
         if (!e.target.files) return;
         const filesArray = Array.from(e.target.files);
 
+        // Get the replace index BEFORE shifting
+        const replaceIdx = replaceIndexes[section]?.[0];
+        const isReplacing = replaceIdx !== undefined;
+
+        // Update preview images
         setImagesState(prev => {
-            let currentImages = Array.isArray(prev[section]) ? [...prev[section] as string[]] : prev[section] ? [prev[section] as string] : [];
-            const replaceIdx = replaceIndexes[section]?.shift();
-            if (replaceIdx !== undefined) currentImages[replaceIdx] = URL.createObjectURL(filesArray[0]);
-            else {
+            let currentImages = Array.isArray(prev[section])
+                ? [...prev[section] as string[]]
+                : prev[section] ? [prev[section] as string] : [];
+
+            if (isReplacing) {
+                // Replace the specific image
+                currentImages[replaceIdx] = URL.createObjectURL(filesArray[0]);
+            } else {
+                // Add new images up to limit
                 const limit = section === "map" ? 1 : 5;
-                for (let i = 0; i < filesArray.length && currentImages.length < limit; i++) currentImages.push(URL.createObjectURL(filesArray[i]));
+                for (let i = 0; i < filesArray.length && currentImages.length < limit; i++) {
+                    currentImages.push(URL.createObjectURL(filesArray[i]));
+                }
             }
+
             return { ...prev, [section]: section === "map" ? currentImages[0] : currentImages };
         });
 
-        setFilesState(prev => {
-            let updatedFiles;
-            if (section === "map") updatedFiles = filesArray[0];
-            else {
-                const existingFiles = (prev[section] as File[]) || [];
-                const limit = 5;
-                updatedFiles = [...existingFiles, ...filesArray.slice(0, limit - existingFiles.length)];
-            }
-            const replaceIdx = replaceIndexes[section]?.shift();
-            if (replaceIdx !== undefined && section !== "map") {
+        // Update actual files for upload
+        setNewFiles(prev => {
+            if (section === "map") {
+                return { ...prev, map: [filesArray[0]] };
+            } else {
                 const currentFiles = [...(prev[section] as File[] || [])];
-                currentFiles[replaceIdx] = filesArray[0];
+
+                if (isReplacing) {
+                    // Replace the file at specific index
+                    currentFiles[replaceIdx] = filesArray[0];
+                } else {
+                    // Add new files
+                    currentFiles.push(...filesArray);
+                }
+
                 return { ...prev, [section]: currentFiles };
             }
-            return { ...prev, [section]: updatedFiles };
         });
+
+        // Clear the replace index after use
+        if (isReplacing) {
+            setReplaceIndexes(prev => {
+                const newIndexes = { ...prev };
+                newIndexes[section] = newIndexes[section].slice(1);
+                return newIndexes;
+            });
+        }
 
         e.target.value = "";
     };
 
     const handleRemoveImage = (section: keyof ListingImages, idx: number) => {
         setImagesState(prev => {
-            const currentImages = Array.isArray(prev[section]) ? [...prev[section] as string[]] : prev[section] ? [prev[section] as string] : [];
+            const currentImages = Array.isArray(prev[section])
+                ? [...prev[section] as string[]]
+                : prev[section] ? [prev[section] as string] : [];
             currentImages.splice(idx, 1);
             return { ...prev, [section]: section === "map" ? "" : currentImages };
         });
-        setFilesState(prev => {
-            if (section === "map") return { ...prev, map: null };
+
+        setNewFiles(prev => {
+            if (section === "map") return { ...prev, map: [] };
             const currentFiles = [...(prev[section] as File[] || [])];
             currentFiles.splice(idx, 1);
             return { ...prev, [section]: currentFiles };
         });
+
         setFullscreen(null);
     };
 
     const handleReplaceImage = (section: keyof ListingImages, idx: number) => {
         const fileInput = fileInputRefs.current[section];
         if (fileInput) {
+            // Set the replace index BEFORE triggering file input
+            setReplaceIndexes(prev => ({
+                ...prev,
+                [section]: [...(prev[section] || []), idx]
+            }));
             fileInput.click();
-            setReplaceIndexes(prev => ({ ...prev, [section]: [...(prev[section] || []), idx] }));
         }
     };
 
     const openFullscreen = (section: keyof ListingImages, index: number) => setFullscreen({ section, index });
     const closeFullscreen = () => setFullscreen(null);
+
     const nextImage = () => {
         if (!fullscreen) return;
-        const imgs = Array.isArray(imagesState[fullscreen.section]) ? imagesState[fullscreen.section] as string[] : imagesState[fullscreen.section] ? [imagesState[fullscreen.section] as string] : [];
+        const imgs = Array.isArray(imagesState[fullscreen.section])
+            ? imagesState[fullscreen.section] as string[]
+            : imagesState[fullscreen.section] ? [imagesState[fullscreen.section] as string] : [];
         setFullscreen({ ...fullscreen, index: (fullscreen.index + 1) % imgs.length });
     };
+
     const prevImage = () => {
         if (!fullscreen) return;
-        const imgs = Array.isArray(imagesState[fullscreen.section]) ? imagesState[fullscreen.section] as string[] : imagesState[fullscreen.section] ? [imagesState[fullscreen.section] as string] : [];
+        const imgs = Array.isArray(imagesState[fullscreen.section])
+            ? imagesState[fullscreen.section] as string[]
+            : imagesState[fullscreen.section] ? [imagesState[fullscreen.section] as string] : [];
         setFullscreen({ ...fullscreen, index: (fullscreen.index - 1 + imgs.length) % imgs.length });
     };
 
     const onLoadAutocomplete = (autoC: google.maps.places.Autocomplete) => setAutocomplete(autoC);
+
     const onPlaceChanged = () => {
         if (!autocomplete) return;
         const place = autocomplete.getPlace();
@@ -182,6 +223,7 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
         map?.panTo({ lat, lng });
         map?.setZoom(15);
     };
+
     const handleMarkerDragEnd = (e: google.maps.MapMouseEvent) => {
         if (!e.latLng) return;
         setFormState(prev => ({ ...prev, lat: e.latLng!.lat(), lng: e.latLng!.lng() }));
@@ -195,9 +237,70 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
             return;
         }
 
-        alert("Listing updated successfully!");
-        onSuccess();
-        onClose();
+        setIsSubmitting(true);
+
+        try {
+            const formData = new FormData();
+
+            // Add text fields
+            formData.append("title", formState.title);
+            formData.append("description", formState.description);
+            formData.append("price", formState.price.toString());
+            formData.append("quantity", formState.quantity.toString());
+            formData.append("farmLocation", formState.farmLocation);
+            formData.append("lat", formState.lat.toString());
+            formData.append("lng", formState.lng.toString());
+
+            if (formState.yield) formData.append("yield", formState.yield.toString());
+            if (formState.rating) formData.append("rating", formState.rating.toString());
+            if (formState.certification) formData.append("certification", formState.certification);
+
+            // Add current images state (so backend knows which images to keep)
+            formData.append("imagesState", JSON.stringify(imagesState));
+
+            // Add new image files
+            (["farm", "products", "certifications"] as const).forEach(section => {
+                const files = newFiles[section] as File[];
+                files.forEach(file => {
+                    formData.append(section, file);
+                });
+            });
+
+            // Add map image if new
+            if (newFiles.map && newFiles.map.length > 0) {
+                formData.append("map", newFiles.map[0]);
+            }
+
+            // Get auth token
+            const user = window.localStorage.getItem("user");
+            const token = user ? JSON.parse(user).token : null;
+
+            if (!token) {
+                throw new Error("Authentication required. Please log in again.");
+            }
+
+            const response = await fetch(`http://localhost:5001/api/listings/${listing._id}`, {
+                method: "PUT",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+                body: formData,
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || "Failed to update listing");
+            }
+
+            alert("Listing updated successfully!");
+            onSuccess();
+            onClose();
+        } catch (error: any) {
+            console.error("Update error:", error);
+            alert(error.message || "Failed to update listing. Please try again.");
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     if (loadError) return <div className="text-red-500">Error loading Google Maps</div>;
@@ -236,7 +339,7 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
                         <h3 className="text-3xl font-bold">Edit Listing</h3>
                         <p className="text-green-100 text-sm mt-1">Update your product listing information</p>
                     </div>
-                    <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors">
+                    <button onClick={onClose} className="text-white hover:bg-white/20 p-2 rounded-lg transition-colors" disabled={isSubmitting}>
                         <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                         </svg>
@@ -401,7 +504,9 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
                         </h4>
 
                         {(Object.keys(imagesState) as (keyof ListingImages)[]).map(section => {
-                            const sectionImages: string[] = Array.isArray(imagesState[section]) ? imagesState[section] as string[] : imagesState[section] ? [imagesState[section] as string] : [];
+                            const sectionImages: string[] = Array.isArray(imagesState[section])
+                                ? imagesState[section] as string[]
+                                : imagesState[section] ? [imagesState[section] as string] : [];
                             const sectionLabels = {
                                 farm: "Farm Photos",
                                 products: "Product Photos",
@@ -488,7 +593,9 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
 
                         <div className="relative max-w-5xl w-full px-4">
                             <img
-                                src={(Array.isArray(imagesState[fullscreen.section]) ? imagesState[fullscreen.section] as string[] : imagesState[fullscreen.section] ? [imagesState[fullscreen.section] as string] : [])[fullscreen.index]}
+                                src={(Array.isArray(imagesState[fullscreen.section])
+                                    ? imagesState[fullscreen.section] as string[]
+                                    : imagesState[fullscreen.section] ? [imagesState[fullscreen.section] as string] : [])[fullscreen.index]}
                                 alt="fullscreen"
                                 className="max-h-[80vh] w-auto mx-auto rounded-xl shadow-2xl"
                             />
@@ -537,19 +644,33 @@ const EditListing: React.FC<EditListingProps> = ({ listing, onClose, onSuccess }
                 {/* Footer Actions */}
                 <div className="sticky bottom-0 bg-gray-50 px-8 py-6 rounded-b-2xl border-t border-gray-200 flex justify-end gap-4">
                     <button
-                        className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl font-semibold transition-colors"
+                        className="px-6 py-3 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-xl font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={onClose}
+                        disabled={isSubmitting}
                     >
                         Cancel
                     </button>
                     <button
-                        className="px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all flex items-center gap-2"
+                        className="px-6 py-3 bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                         onClick={handleSubmit}
+                        disabled={isSubmitting}
                     >
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        Update Listing
+                        {isSubmitting ? (
+                            <>
+                                <svg className="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
+                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                                </svg>
+                                Updating...
+                            </>
+                        ) : (
+                            <>
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                                Update Listing
+                            </>
+                        )}
                     </button>
                 </div>
             </div>

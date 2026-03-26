@@ -49,10 +49,10 @@ const CheckoutForm: React.FC = () => {
         digits.length > 3
           ? "Order ID cannot have more than 3 digits"
           : digits.length > 0 && !/^\d{1,3}$/.test(digits)
-          ? "Only numbers allowed after 'ORD-'"
-          : value.length === 7 && !validateOrderId(value)
-          ? "Order ID must be in format ORD-001"
-          : "",
+            ? "Only numbers allowed after 'ORD-'"
+            : value.length === 7 && !validateOrderId(value)
+              ? "Order ID must be in format ORD-001"
+              : "",
     }));
   };
 
@@ -177,11 +177,10 @@ const CheckoutForm: React.FC = () => {
                   key={method}
                   type="button"
                   onClick={() => setPaymentMethod(method as "card" | "slip")}
-                  className={`relative p-4 rounded-2xl border-2 transition-all duration-300 ${
-                    paymentMethod === method
-                      ? "border-green-600 bg-gradient-to-br from-green-50 to-emerald-50 shadow-lg scale-105"
-                      : "border-green-200 bg-white hover:border-green-400 hover:shadow-md"
-                  }`}
+                  className={`relative p-4 rounded-2xl border-2 transition-all duration-300 ${paymentMethod === method
+                    ? "border-green-600 bg-gradient-to-br from-green-50 to-emerald-50 shadow-lg scale-105"
+                    : "border-green-200 bg-white hover:border-green-400 hover:shadow-md"
+                    }`}
                 >
                   <div className="flex flex-col items-center gap-2">
                     <span className="text-3xl">{icon}</span>

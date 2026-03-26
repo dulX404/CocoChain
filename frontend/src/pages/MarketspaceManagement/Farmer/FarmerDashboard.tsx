@@ -28,7 +28,7 @@ const FarmerDashboard: React.FC = () => {
       description: 'View and manage your orders',
       icon: Package,
       color: 'from-purple-500 to-purple-600',
-      path: '/users/orders',
+      path: '/users/farmer-orders',
       stats: 'Track order status'
     },
     {
@@ -80,7 +80,7 @@ const FarmerDashboard: React.FC = () => {
             </div>
           </div>
 
-        
+
         </div>
       </div>
     </div>

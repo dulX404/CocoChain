@@ -53,5 +53,6 @@ export const calculateDistance = async (data: {
     origins: string[];
     destination: string;
 }) => {
-    return await axios.post(`http://localhost:5001/api/distance`, data);
+    return await axios.post(`${API_URL}/distance`, data);
 };
+

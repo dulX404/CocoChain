@@ -70,6 +70,7 @@ router.delete("/employees/:id", protect, admin, deleteEmployee);
 
 router.get("/profile", protect, getMyProfile);
 router.put("/profile", protect, updateMyProfile);
+router.get("/my-profile", protect, getMyProfile);
 router.put("/update-email", protect, updateMyEmail);
 router.put("/change-password", protect, changeMyPassword);
 

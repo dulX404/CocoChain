@@ -1,10 +1,10 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
 import {
     MdListAlt,
     MdShoppingCart,
-    MdMessage,
-    MdSettings,
+    MdInfo,
+    MdContactMail,
     MdLogout,
 } from "react-icons/md";
 
@@ -19,36 +19,46 @@ interface NavItem {
 const navItems: NavItem[] = [
     {
         name: "Listings",
-        path: "/listings",
+        path: "/marketplace",
         icon: <MdListAlt size={22} />,
         description: "Browse Products"
     },
     {
         name: "Orders",
-        path: "/orders",
+        path: "/myorders",
         icon: <MdShoppingCart size={22} />,
-        badge: 3,
         description: "Your Orders"
     },
     {
-        name: "Messages",
-        path: "/messages",
-        icon: <MdMessage size={22} />,
-        badge: 5,
-        description: "Conversations"
+        name: "About Us",
+        path: "/about",
+        icon: <MdInfo size={22} />,
+        description: "Learn About CocoChain"
     },
     {
-        name: "Settings",
-        path: "/settings",
-        icon: <MdSettings size={22} />,
-        description: "Preferences"
+        name: "Contact Us",
+        path: "/contact",
+        icon: <MdContactMail size={22} />,
+        description: "Get In Touch"
     },
 ];
 
 const MarketspaceOrderManagementNavbarBuyer: React.FC = () => {
+    const navigate = useNavigate();
     const user = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user")!) : null;
     const handleLogout = () => {
-        console.log('Logging out...');
+        // Clear all authentication data from localStorage
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+
+        // Optional: Clear any other stored data
+        // localStorage.clear(); // Use this if you want to clear everything
+
+        // Redirect to login page
+        navigate('/login');
+
+        // Optional: Show a success message (if you have a toast/notification system)
+        console.log('Logged out successfully');
     };
 
     return (

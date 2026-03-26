@@ -197,8 +197,8 @@ const PayrollForm = () => {
     if (numericFields.includes(name)) {
       if (!/^\d*\.?\d*$/.test(value)) return;
       let numVal = value === "" ? 0 : Number(value);
-      if (name === "otHours" && numVal > 24) numVal = 24;
-      if (name === "absentDays" && numVal > 30) numVal = 30;
+      if (name === "otHours" && numVal > 24) numVal = 0;
+      if (name === "absentDays" && numVal > 30) numVal = 0;
       setForm((prev) => {
         let updated = { ...prev, [name]: validateField(name, numVal) };
         if (name === "basicSalary") {
@@ -316,11 +316,10 @@ const PayrollForm = () => {
               value={(form as any)[field]}
               onChange={handleChange}
               readOnly={["basicSalary", "otRate", "perDaySalary", "taxRate", "netSalary"].includes(field)}
-              className={`border border-green-300 p-2 rounded ${
-                ["basicSalary", "otRate", "perDaySalary", "taxRate", "netSalary"].includes(field)
+              className={`border border-green-300 p-2 rounded ${["basicSalary", "otRate", "perDaySalary", "taxRate", "netSalary"].includes(field)
                   ? "bg-green-200"
                   : ""
-              } focus:outline-none focus:ring-2 focus:ring-green-400`}
+                } focus:outline-none focus:ring-2 focus:ring-green-400`}
             />
             {errors[field] && (
               <p className="text-red-500 text-sm mt-1">{errors[field]}</p>
